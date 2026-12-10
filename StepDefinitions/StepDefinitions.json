@@ -1,12 +1,6 @@
 {
-  "exportedAt": "2026-12-10T14:02:45.2973255-06:00",
+  "exportedAt": "2026-12-10T14:25:48.1909152-06:00",
   "stepDefinitions": [
-    {
-      "id": "d462630c-b4db-4d64-b8f1-9a9677201520",
-      "name": "01 Test Bugs",
-      "jsonFile": "StepDefJSONs/01 Test Bugs-d462630c-b4db-4d64-b8f1-9a9677201520.json",
-      "referencedContentItems": []
-    },
     {
       "id": "753771ea-0a3b-4e34-9931-301e0971c3c3",
       "name": "App - Install M365 Apps - Office",
@@ -15,11 +9,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -31,11 +25,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -47,11 +41,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -63,11 +57,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -79,11 +73,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -95,11 +89,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -111,11 +105,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -127,11 +121,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -143,11 +137,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -159,11 +153,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -175,11 +169,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -191,11 +185,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -207,11 +201,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -223,11 +217,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -239,11 +233,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -255,11 +249,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -271,11 +265,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -287,11 +281,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -303,11 +297,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -319,11 +313,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -335,11 +329,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -351,11 +345,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -367,11 +361,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -383,11 +377,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -399,11 +393,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -415,11 +409,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -431,11 +425,11 @@
         {
           "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
           "name": "CustomStepDefinitionsScripts",
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
           "stepDefinitionVersions": [
             "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+          ]
         }
       ]
     },
@@ -444,28 +438,14 @@
       "name": "Rename Computer to BIOS Asset Tag",
       "jsonFile": "StepDefJSONs/Rename Computer to BIOS Asset Tag-8fc981f9-9c51-47bb-ab53-7375a9cb340c.json",
       "referencedContentItems": []
-    },
-    {
-      "id": "82fc6fd9-4112-4c49-bf94-7139220276cd",
-      "name": "Sample",
-      "jsonFile": "StepDefJSONs/Sample-82fc6fd9-4112-4c49-bf94-7139220276cd.json",
-      "referencedContentItems": [
-        {
-          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "name": "CustomStepDefinitionsScripts",
-          "stepDefinitionVersions": [
-            "1"
-          ],
-          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
-        }
-      ]
     }
   ],
   "referencedContentItems": [
     {
       "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
       "name": "CustomStepDefinitionsScripts",
+      "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+      "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json",
       "referencedBy": [
         {
           "stepDefinitionId": "753771ea-0a3b-4e34-9931-301e0971c3c3",
@@ -655,17 +635,8 @@
           "versions": [
             "1"
           ]
-        },
-        {
-          "stepDefinitionId": "82fc6fd9-4112-4c49-bf94-7139220276cd",
-          "stepDefinitionName": "Sample",
-          "versions": [
-            "1"
-          ]
         }
-      ],
-      "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
-      "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+      ]
     }
   ]
 }
