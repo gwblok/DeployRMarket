@@ -1,0 +1,671 @@
+{
+  "exportedAt": "2026-12-10T14:02:45.2973255-06:00",
+  "stepDefinitions": [
+    {
+      "id": "d462630c-b4db-4d64-b8f1-9a9677201520",
+      "name": "01 Test Bugs",
+      "jsonFile": "StepDefJSONs/01 Test Bugs-d462630c-b4db-4d64-b8f1-9a9677201520.json",
+      "referencedContentItems": []
+    },
+    {
+      "id": "753771ea-0a3b-4e34-9931-301e0971c3c3",
+      "name": "App - Install M365 Apps - Office",
+      "jsonFile": "StepDefJSONs/App - Install M365 Apps - Office-753771ea-0a3b-4e34-9931-301e0971c3c3.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "f773b057-22c4-4a8e-bbcc-a98919189b9e",
+      "name": "Apps - Install WMI Explorer",
+      "jsonFile": "StepDefJSONs/Apps - Install WMI Explorer-f773b057-22c4-4a8e-bbcc-a98919189b9e.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "49ddc4a3-5ec3-480b-a609-fc380587b20c",
+      "name": "Customize - Configure Default Start Menu Layout",
+      "jsonFile": "StepDefJSONs/Customize - Configure Default Start Menu Layout-49ddc4a3-5ec3-480b-a609-fc380587b20c.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "be7ccba3-e775-4f83-84c9-4c90dac3b32b",
+      "name": "Customize - Configure Lockscreen Image from Content Item",
+      "jsonFile": "StepDefJSONs/Customize - Configure Lockscreen Image from Content Item-be7ccba3-e775-4f83-84c9-4c90dac3b32b.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "5d7a8c81-808d-4999-aa7d-ef221b600e99",
+      "name": "Customize - Configure Lockscreen Image from URL",
+      "jsonFile": "StepDefJSONs/Customize - Configure Lockscreen Image from URL-5d7a8c81-808d-4999-aa7d-ef221b600e99.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "7e40b89c-7e46-45f1-b9ae-c539b40ea937",
+      "name": "Customize - Configure Theme Settings",
+      "jsonFile": "StepDefJSONs/Customize - Configure Theme Settings-7e40b89c-7e46-45f1-b9ae-c539b40ea937.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "1965103f-e964-46a0-87f5-7bd4553ada60",
+      "name": "Customize - Configure User Account Image from Content Item",
+      "jsonFile": "StepDefJSONs/Customize - Configure User Account Image from Content Item-1965103f-e964-46a0-87f5-7bd4553ada60.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "ff0e0038-d361-4ce0-87d8-b0b5ce0a0a98",
+      "name": "Customize - Configure User Account Image from URL",
+      "jsonFile": "StepDefJSONs/Customize - Configure User Account Image from URL-ff0e0038-d361-4ce0-87d8-b0b5ce0a0a98.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "3068fdcb-7269-45e5-a369-a6285a8a5ec2",
+      "name": "Customize - Configure User Explorer Defaults",
+      "jsonFile": "StepDefJSONs/Customize - Configure User Explorer Defaults-3068fdcb-7269-45e5-a369-a6285a8a5ec2.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "e148a1ad-77ed-4849-925c-858e23a8f66a",
+      "name": "Customize - Configure User Taskbar Defaults",
+      "jsonFile": "StepDefJSONs/Customize - Configure User Taskbar Defaults-e148a1ad-77ed-4849-925c-858e23a8f66a.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "f2d7e3af-517e-47db-948b-c75d5fd0eb42",
+      "name": "Customize - Configure Windows Network Settings",
+      "jsonFile": "StepDefJSONs/Customize - Configure Windows Network Settings-f2d7e3af-517e-47db-948b-c75d5fd0eb42.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "6cc2a6c6-181d-4da9-87f2-2fccf7d217df",
+      "name": "Customize - Configure Windows Settings",
+      "jsonFile": "StepDefJSONs/Customize - Configure Windows Settings-6cc2a6c6-181d-4da9-87f2-2fccf7d217df.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "67f3b9c9-21bf-48fd-90c4-a9be28aed6b8",
+      "name": "Customize - Create a Local Admin Account",
+      "jsonFile": "StepDefJSONs/Customize - Create a Local Admin Account-67f3b9c9-21bf-48fd-90c4-a9be28aed6b8.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "a93bdb31-a943-4d2a-b221-4dd7fbf81068",
+      "name": "Customize - Inventory OSD Data in Registry",
+      "jsonFile": "StepDefJSONs/Customize - Inventory OSD Data in Registry-a93bdb31-a943-4d2a-b221-4dd7fbf81068.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "a9004f4f-6106-4778-aad1-60325a2b8fe6",
+      "name": "Dell - Configure DCU",
+      "jsonFile": "StepDefJSONs/Dell - Configure DCU-a9004f4f-6106-4778-aad1-60325a2b8fe6.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "422d847e-bab7-4059-b9b5-fb8bb2adb793",
+      "name": "Dell - Run Command Update",
+      "jsonFile": "StepDefJSONs/Dell - Run Command Update-422d847e-bab7-4059-b9b5-fb8bb2adb793.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "ef3e89db-9202-4b29-b3bd-c41ac88dcae4",
+      "name": "Download and Apply Driver(s) or Driver Pack from Cloud",
+      "jsonFile": "StepDefJSONs/Download and Apply Driver(s) or Driver Pack from Cloud-ef3e89db-9202-4b29-b3bd-c41ac88dcae4.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "b7f53ecb-9248-401c-a7b9-ea156fa0d8ea",
+      "name": "Enable Windows Optional Features - Client OS",
+      "jsonFile": "StepDefJSONs/Enable Windows Optional Features - Client OS-b7f53ecb-9248-401c-a7b9-ea156fa0d8ea.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "bf494d64-c128-4711-b009-569bcb62e9d6",
+      "name": "Format Disk Advanced",
+      "jsonFile": "StepDefJSONs/Format Disk Advanced-bf494d64-c128-4711-b009-569bcb62e9d6.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "1b83df80-a0f6-421c-85be-0facc3d69638",
+      "name": "HP - Run Image Assistant",
+      "jsonFile": "StepDefJSONs/HP - Run Image Assistant-1b83df80-a0f6-421c-85be-0facc3d69638.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "72ba1284-4e89-47a1-b226-aec22e9222af",
+      "name": "Install MS Defender updates",
+      "jsonFile": "StepDefJSONs/Install MS Defender updates-72ba1284-4e89-47a1-b226-aec22e9222af.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "5df7638b-8697-4876-8c4e-9f747a2b30cf",
+      "name": "Lenovo - Configure Commercial Vantage Auto Updates",
+      "jsonFile": "StepDefJSONs/Lenovo - Configure Commercial Vantage Auto Updates-5df7638b-8697-4876-8c4e-9f747a2b30cf.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "c46a0174-8cac-4f11-ba6c-c3134351ca8a",
+      "name": "Lenovo - Configure Commercial Vantage System Updates",
+      "jsonFile": "StepDefJSONs/Lenovo - Configure Commercial Vantage System Updates-c46a0174-8cac-4f11-ba6c-c3134351ca8a.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "1acefc54-3bc7-4225-8da1-563a2dde5b2e",
+      "name": "Lenovo - Install Commercial Vantage",
+      "jsonFile": "StepDefJSONs/Lenovo - Install Commercial Vantage-1acefc54-3bc7-4225-8da1-563a2dde5b2e.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "e793c6ef-cbf2-4705-a41b-eec85993c3d4",
+      "name": "Lenovo - Run LSU Module",
+      "jsonFile": "StepDefJSONs/Lenovo - Run LSU Module-e793c6ef-cbf2-4705-a41b-eec85993c3d4.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "ae77ec8d-17e5-4341-b011-d0684a7c7813",
+      "name": "Migrate Drivers from WinPE",
+      "jsonFile": "StepDefJSONs/Migrate Drivers from WinPE-ae77ec8d-17e5-4341-b011-d0684a7c7813.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "7e12116e-6c80-4e28-abef-1b9219b8a3e0",
+      "name": "Readiness Checker",
+      "jsonFile": "StepDefJSONs/Readiness Checker-7e12116e-6c80-4e28-abef-1b9219b8a3e0.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    },
+    {
+      "id": "8fc981f9-9c51-47bb-ab53-7375a9cb340c",
+      "name": "Rename Computer to BIOS Asset Tag",
+      "jsonFile": "StepDefJSONs/Rename Computer to BIOS Asset Tag-8fc981f9-9c51-47bb-ab53-7375a9cb340c.json",
+      "referencedContentItems": []
+    },
+    {
+      "id": "82fc6fd9-4112-4c49-bf94-7139220276cd",
+      "name": "Sample",
+      "jsonFile": "StepDefJSONs/Sample-82fc6fd9-4112-4c49-bf94-7139220276cd.json",
+      "referencedContentItems": [
+        {
+          "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "name": "CustomStepDefinitionsScripts",
+          "stepDefinitionVersions": [
+            "1"
+          ],
+          "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+          "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+        }
+      ]
+    }
+  ],
+  "referencedContentItems": [
+    {
+      "id": "d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+      "name": "CustomStepDefinitionsScripts",
+      "referencedBy": [
+        {
+          "stepDefinitionId": "753771ea-0a3b-4e34-9931-301e0971c3c3",
+          "stepDefinitionName": "App - Install M365 Apps - Office",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "f773b057-22c4-4a8e-bbcc-a98919189b9e",
+          "stepDefinitionName": "Apps - Install WMI Explorer",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "49ddc4a3-5ec3-480b-a609-fc380587b20c",
+          "stepDefinitionName": "Customize - Configure Default Start Menu Layout",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "be7ccba3-e775-4f83-84c9-4c90dac3b32b",
+          "stepDefinitionName": "Customize - Configure Lockscreen Image from Content Item",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "5d7a8c81-808d-4999-aa7d-ef221b600e99",
+          "stepDefinitionName": "Customize - Configure Lockscreen Image from URL",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "7e40b89c-7e46-45f1-b9ae-c539b40ea937",
+          "stepDefinitionName": "Customize - Configure Theme Settings",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "1965103f-e964-46a0-87f5-7bd4553ada60",
+          "stepDefinitionName": "Customize - Configure User Account Image from Content Item",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "ff0e0038-d361-4ce0-87d8-b0b5ce0a0a98",
+          "stepDefinitionName": "Customize - Configure User Account Image from URL",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "3068fdcb-7269-45e5-a369-a6285a8a5ec2",
+          "stepDefinitionName": "Customize - Configure User Explorer Defaults",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "e148a1ad-77ed-4849-925c-858e23a8f66a",
+          "stepDefinitionName": "Customize - Configure User Taskbar Defaults",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "f2d7e3af-517e-47db-948b-c75d5fd0eb42",
+          "stepDefinitionName": "Customize - Configure Windows Network Settings",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "6cc2a6c6-181d-4da9-87f2-2fccf7d217df",
+          "stepDefinitionName": "Customize - Configure Windows Settings",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "67f3b9c9-21bf-48fd-90c4-a9be28aed6b8",
+          "stepDefinitionName": "Customize - Create a Local Admin Account",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "a93bdb31-a943-4d2a-b221-4dd7fbf81068",
+          "stepDefinitionName": "Customize - Inventory OSD Data in Registry",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "a9004f4f-6106-4778-aad1-60325a2b8fe6",
+          "stepDefinitionName": "Dell - Configure DCU",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "422d847e-bab7-4059-b9b5-fb8bb2adb793",
+          "stepDefinitionName": "Dell - Run Command Update",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "ef3e89db-9202-4b29-b3bd-c41ac88dcae4",
+          "stepDefinitionName": "Download and Apply Driver(s) or Driver Pack from Cloud",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "b7f53ecb-9248-401c-a7b9-ea156fa0d8ea",
+          "stepDefinitionName": "Enable Windows Optional Features - Client OS",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "bf494d64-c128-4711-b009-569bcb62e9d6",
+          "stepDefinitionName": "Format Disk Advanced",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "1b83df80-a0f6-421c-85be-0facc3d69638",
+          "stepDefinitionName": "HP - Run Image Assistant",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "72ba1284-4e89-47a1-b226-aec22e9222af",
+          "stepDefinitionName": "Install MS Defender updates",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "5df7638b-8697-4876-8c4e-9f747a2b30cf",
+          "stepDefinitionName": "Lenovo - Configure Commercial Vantage Auto Updates",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "c46a0174-8cac-4f11-ba6c-c3134351ca8a",
+          "stepDefinitionName": "Lenovo - Configure Commercial Vantage System Updates",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "1acefc54-3bc7-4225-8da1-563a2dde5b2e",
+          "stepDefinitionName": "Lenovo - Install Commercial Vantage",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "e793c6ef-cbf2-4705-a41b-eec85993c3d4",
+          "stepDefinitionName": "Lenovo - Run LSU Module",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "ae77ec8d-17e5-4341-b011-d0684a7c7813",
+          "stepDefinitionName": "Migrate Drivers from WinPE",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "7e12116e-6c80-4e28-abef-1b9219b8a3e0",
+          "stepDefinitionName": "Readiness Checker",
+          "versions": [
+            "1"
+          ]
+        },
+        {
+          "stepDefinitionId": "82fc6fd9-4112-4c49-bf94-7139220276cd",
+          "stepDefinitionName": "Sample",
+          "versions": [
+            "1"
+          ]
+        }
+      ],
+      "contentFolder": "StepDefRefContent/d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab",
+      "metadataFile": "StepDefRefContent/CustomStepDefinitionsScripts-d819ff51-72a1-4e3c-bdf3-fcb69cf1bbab.json"
+    }
+  ]
+}
