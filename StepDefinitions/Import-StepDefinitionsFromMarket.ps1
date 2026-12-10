@@ -33,6 +33,7 @@
     Created: 2026-12-10
     Change History:
     2026-12-10 - Initial manifest-driven step-definition market importer.
+    2026-12-10 - Support referenced content grouped in friendly-name folders.
 #>
 
 [CmdletBinding()]
@@ -231,8 +232,14 @@ $selectionItems = foreach ($definition in $availableStepDefinitions) {
 
         $contentFolder = ConvertTo-SafeRelativePath -RelativePath ([string]$reference.contentFolder)
         $metadataFile = ConvertTo-SafeRelativePath -RelativePath ([string]$reference.metadataFile)
-        if ($contentFolder -ne "StepDefRefContent/$contentId" -or
-            -not $metadataFile.StartsWith('StepDefRefContent/', [System.StringComparison]::OrdinalIgnoreCase)) {
+        $contentParts = $contentFolder -split '/'
+        $metadataParts = $metadataFile -split '/'
+        if ($contentParts.Count -notin @(2, 3) -or
+            $contentParts[0] -ne 'StepDefRefContent' -or
+            $contentParts[-1] -ne $contentId -or
+            $metadataParts.Count -ne $contentParts.Count -or
+            ($metadataParts[0..($metadataParts.Count - 2)] -join '/') -ne ($contentParts[0..($contentParts.Count - 2)] -join '/') -or
+            -not $metadataParts[-1].EndsWith('.json', [System.StringComparison]::OrdinalIgnoreCase)) {
             throw "Invalid referenced content-item paths in the manifest for '$contentId'."
         }
     }
