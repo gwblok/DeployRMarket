@@ -1,0 +1,5 @@
+/WinUI/bin/
+/WinUI/obj/
+/WinUI/artifacts/
+/Tests/WinUITests/bin/
+/Tests/WinUITests/obj/

@@ -1,0 +1,208 @@
+<Window
+    x:Class="DeployRMarket.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="DeployR Market">
+    <Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" Loaded="Root_Loaded">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="40" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid x:Name="AppTitleBar" Background="Transparent">
+            <StackPanel Orientation="Horizontal" Spacing="12" Margin="16,0,0,0" VerticalAlignment="Center">
+                <FontIcon Glyph="&#xE719;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <TextBlock Text="DeployR Market" Style="{ThemeResource CaptionTextBlockStyle}" />
+            </StackPanel>
+        </Grid>
+        <NavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="Auto" OpenPaneLength="220"
+                        ExpandedModeThresholdWidth="1100"
+                        IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="True"
+                        SelectionChanged="Navigation_SelectionChanged">
+            <NavigationView.PaneHeader>
+                <StackPanel Margin="16,12,16,24" Spacing="4">
+                    <TextBlock Text="DeployR" Style="{ThemeResource TitleTextBlockStyle}" />
+                    <TextBlock Text="COMMUNITY MARKET" FontSize="11" CharacterSpacing="120"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+            </NavigationView.PaneHeader>
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Step definitions" Tag="steps" AutomationProperties.AutomationId="StepsNav">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Library" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Applications" Tag="applications">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="AllApps" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Scripts" Tag="scripts">
+                    <NavigationViewItem.Icon><FontIcon Glyph="&#xE943;" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Task sequences" Tag="tasks">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Bullets" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+            <NavigationView.PaneFooter>
+                <TextBlock Text="Built for DeployR" Margin="24,16" FontSize="12"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </NavigationView.PaneFooter>
+            <Grid Margin="24,8,24,16" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="6">
+                        <TextBlock x:Name="PageTitle" Text="Step definitions" Style="{ThemeResource TitleTextBlockStyle}" />
+                        <TextBlock x:Name="PageSubtitle" Text="Discover useful steps. Bring them into your deployments."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="ConnectButton" Content="Connect" Click="Connect_Click" AutomationProperties.AutomationId="ConnectButton" />
+                        <Button x:Name="DisconnectButton" Content="Disconnect" Click="Disconnect_Click" IsEnabled="False" Visibility="Collapsed" />
+                        <Button x:Name="CancelButton" Content="Cancel operation" Click="Cancel_Click" IsEnabled="False" Visibility="Collapsed" />
+                    </StackPanel>
+                </Grid>
+                <Border Grid.Row="1" CornerRadius="10" Padding="12,8"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                    <Grid ColumnSpacing="12" RowSpacing="2">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <Ellipse x:Name="ConnectionDot" Width="9" Height="9" Fill="Gray" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ConnectionText" Grid.Column="1" Text="Not connected"
+                                   AutomationProperties.AutomationId="ConnectionText" TextWrapping="Wrap" />
+                        <TextBlock x:Name="VersionText" Grid.Column="1" Grid.Row="1" Text="Checking local client..."
+                                   FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                                   AutomationProperties.AutomationId="VersionText" />
+                    </Grid>
+                </Border>
+                <StackPanel Grid.Row="2" Spacing="8">
+                    <ProgressBar x:Name="OperationProgress" IsIndeterminate="True" Visibility="Collapsed" />
+                    <InfoBar x:Name="Feedback" IsOpen="False" IsClosable="True" />
+                </StackPanel>
+                <Grid Grid.Row="3">
+                    <Grid x:Name="CatalogPane" RowSpacing="14">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBox x:Name="SearchBox" PlaceholderText="Search steps and referenced content" TextChanged="Search_TextChanged"
+                                     AutomationProperties.AutomationId="SearchBox" />
+                            <Button x:Name="RefreshButton" Grid.Column="1" Click="Refresh_Click">
+                                <StackPanel Orientation="Horizontal" Spacing="8"><SymbolIcon Symbol="Refresh" /><TextBlock Text="Refresh catalog" /></StackPanel>
+                            </Button>
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnSpacing="18">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="300" /></Grid.ColumnDefinitions>
+                            <Border CornerRadius="12" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" Padding="6">
+                                <ListView x:Name="CatalogList" SelectionMode="Multiple" IsMultiSelectCheckBoxEnabled="True"
+                                          SelectionChanged="Catalog_SelectionChanged" AutomationProperties.AutomationId="CatalogList">
+                                    <ListView.ItemContainerStyle>
+                                        <Style TargetType="ListViewItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Margin" Value="0,2" />
+                                            <Setter Property="Padding" Value="8,12" />
+                                        </Style>
+                                    </ListView.ItemContainerStyle>
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding ReferenceSummary}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Border>
+                            <Border Grid.Column="1" CornerRadius="12" Padding="20"
+                                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel Spacing="16">
+                                    <FontIcon Glyph="&#xE8A5;" FontSize="32" HorizontalAlignment="Left"
+                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    <TextBlock x:Name="DetailName" Text="Make it yours" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="DetailHint" Text="Select a step to see its identity and required content. Select multiple steps to import them together."
+                                               TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <TextBlock Text="MARKET GUID" FontSize="11" CharacterSpacing="100" />
+                                    <TextBlock x:Name="DetailId" Text="No selection" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    <TextBlock Text="REFERENCED CONTENT" FontSize="11" CharacterSpacing="100" />
+                                    <TextBlock x:Name="DetailContent" Text="Content is checked and imported before its steps." TextWrapping="Wrap"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                        <Grid Grid.Row="2" ColumnSpacing="16">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock x:Name="CatalogCount" Text="Refresh the catalog to get started" />
+                                <TextBlock x:Name="SelectionText" Text="No steps selected" FontSize="12"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <Button x:Name="ImportButton" Grid.Column="1" Content="Import selected" Style="{StaticResource AccentButtonStyle}"
+                                    Click="Import_Click" IsEnabled="False" AutomationProperties.AutomationId="ImportButton" />
+                        </Grid>
+                    </Grid>
+                    <ScrollViewer x:Name="SettingsPane" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
+                                  AutomationProperties.AutomationId="SettingsScroll">
+                        <StackPanel x:Name="SettingsFields" Spacing="20" MaxWidth="760" HorizontalAlignment="Stretch">
+                            <TextBox x:Name="ServerBox" Header="DeployR server URL (HTTPS)" PlaceholderText="https://deployr.example.com:7281"
+                                     TextChanged="ConnectionSetting_Changed" AutomationProperties.AutomationId="ServerBox" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="DownloadBox" Header="Content download folder" AutomationProperties.AutomationId="DownloadBox" />
+                                <Button Grid.Column="1" Content="Browse..." VerticalAlignment="Bottom" Click="Browse_Click" />
+                            </Grid>
+                            <TextBox x:Name="ModuleBox" Header="DeployR.Utility module path" TextChanged="ConnectionSetting_Changed"
+                                     AutomationProperties.AutomationId="ModuleBox" />
+                            <ComboBox x:Name="ThemeBox" Header="Appearance" SelectedIndex="0" SelectionChanged="Theme_Changed"
+                                      AutomationProperties.AutomationId="ThemeBox" MinWidth="220">
+                                <ComboBoxItem Content="System" /><ComboBoxItem Content="Light" /><ComboBoxItem Content="Dark" />
+                            </ComboBox>
+                            <StackPanel Spacing="6">
+                                <CheckBox x:Name="OverwriteBox" Content="Always overwrite existing items" AutomationProperties.AutomationId="OverwriteBox" />
+                                <TextBlock Text="Matching GUIDs only. Different GUIDs with the same name always require confirmation."
+                                           TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Spacing="8">
+                                <StackPanel Orientation="Horizontal" Spacing="20">
+                                    <TextBlock Text="Passcode (optional)" VerticalAlignment="Center" />
+                                    <CheckBox x:Name="SavePasscodeBox" Content="Save passcode to settings file" AutomationProperties.AutomationId="SavePasscodeBox" />
+                                </StackPanel>
+                                <PasswordBox x:Name="PasscodeBox" PasswordChanged="Passcode_Changed" AutomationProperties.AutomationId="PasscodeBox" />
+                                <TextBlock Text="Saved passcodes are Windows-encrypted for this user and computer. Leave blank for normal DeployR sign-in."
+                                           TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Button Content="Save settings" Click="Save_Click" Style="{StaticResource AccentButtonStyle}" AutomationProperties.AutomationId="SaveButton" />
+                                <Button x:Name="SetupButton" Content="Download client" Click="Setup_Click" />
+                                <Button Content="Check client" Click="ClientInfo_Click" />
+                                <Button Content="Open data folder" Click="OpenData_Click" />
+                            </StackPanel>
+                            <TextBlock Text="Settings are saved on normal close. Client extraction requires running this app as administrator; the server certificate must be trusted."
+                                       TextWrapping="Wrap" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel x:Name="PlaceholderPane" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16" MaxWidth="420">
+                        <FontIcon Glyph="&#xE713;" FontSize="48" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <TextBlock Text="More good things are coming" Style="{ThemeResource SubtitleTextBlockStyle}" TextAlignment="Center" />
+                        <TextBlock Text="This section does not have an import catalog yet. Step definitions are ready to explore today."
+                                   TextAlignment="Center" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+                <Expander x:Name="ActivityDrawer" Grid.Row="4" Header="Activity &amp; operation log" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch">
+                    <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                        <TextBox x:Name="ActivityBox" Text="Ready. Your deployments, with a little more community."
+                                 IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12"
+                                 AutomationProperties.AutomationId="ActivityBox" />
+                    </ScrollViewer>
+                </Expander>
+            </Grid>
+        </NavigationView>
+    </Grid>
+</Window>
