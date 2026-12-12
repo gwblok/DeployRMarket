@@ -18,6 +18,8 @@ public sealed partial class MainWindow : Window
     private readonly WorkerSession worker;
     private readonly MarketSettings settings;
     private List<MarketDefinition> definitions = [];
+    private List<ServerInventoryItem> serverItems = [];
+    private string? serverSection;
     private CancellationTokenSource? operationCancellation;
     private bool loading = true;
     private bool started;
@@ -74,23 +76,78 @@ public sealed partial class MainWindow : Window
         if (passcodeWarning is not null) Notify("Saved passcode unavailable", passcodeWarning, InfoBarSeverity.Warning);
     }
 
-    private void Navigation_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    private async void Navigation_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         if (loading) return;
         var tag = args.IsSettingsSelected ? "settings" : (args.SelectedItem as NavigationViewItem)?.Tag as string;
+        serverSection = tag?.StartsWith("server-", StringComparison.Ordinal) == true ? tag["server-".Length..] : null;
         CatalogPane.Visibility = tag == "steps" ? Visibility.Visible : Visibility.Collapsed;
         SettingsPane.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
-        PlaceholderPane.Visibility = tag is not ("steps" or "settings") ? Visibility.Visible : Visibility.Collapsed;
+        ServerPane.Visibility = serverSection is not null ? Visibility.Visible : Visibility.Collapsed;
+        PlaceholderPane.Visibility = serverSection is null && tag is not ("steps" or "settings") ? Visibility.Visible : Visibility.Collapsed;
         PageTitle.Text = tag switch
         {
             "steps" => "Step definitions", "settings" => "Settings", "applications" => "Applications",
-            "scripts" => "Scripts", "tasks" => "Task sequences", _ => "DeployR Market"
+            "scripts" => "Scripts", "tasks" => "Task sequences",
+            "server-steps" => "Your custom step definitions", "server-content" => "Your content items",
+            "server-boot" => "Windows x64 boot images", _ => "DeployR Market"
         };
-        PageSubtitle.Text = tag == "settings"
+        PageSubtitle.Text = serverSection is not null
+            ? "Live, read-only information from your connected DeployR server."
+            : tag == "settings"
             ? "Your server. Your workspace. Your preferred look."
             : "Discover useful content. Bring it into your deployments.";
         UpdateSelection();
+        if (serverSection is not null && connected) await ExecuteAsync(RefreshServerInventoryAsync);
     }
+
+    private async Task RefreshServerInventoryAsync(CancellationToken token)
+    {
+        if (!connected || serverSection is null) throw new InvalidOperationException("Connect to DeployR before browsing server items.");
+        serverItems = [];
+        FilterServerInventory();
+        ServerCount.Text = "No server inventory loaded. If loading fails, use Refresh server to retry.";
+        var result = await RunOperationAsync("Inventory",
+            new { settings.Server, settings.ModulePath, section = serverSection }, token);
+        var inventory = result.Deserialize<ServerInventory>(MarketJson.Options)
+            ?? throw new InvalidDataException("The server inventory is invalid.");
+        if (inventory.Section != serverSection || inventory.Items is null ||
+            inventory.Items.Any(item => string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.Name) || item.References is null))
+            throw new InvalidDataException("The server inventory has missing or invalid items.");
+        serverItems = inventory.Items;
+        FilterServerInventory();
+        if (serverSection == "boot" && ServerList.Items.Count > 0) ServerList.SelectedIndex = 0;
+    }
+
+    private void FilterServerInventory()
+    {
+        if (loading) return;
+        var query = ServerSearchBox.Text.Trim();
+        var visible = serverItems.Where(item => item.Name.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            item.Summary.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            item.Id.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        ServerList.ItemsSource = visible;
+        ServerDetailName.Text = "Select an item";
+        ServerDetailId.Text = "";
+        ServerDetailText.Text = "Read-only information from your connected DeployR server.";
+        ServerReferences.ItemsSource = null;
+        ServerCount.Text = visible.Count == 0
+            ? (serverItems.Count == 0 ? "No items found on the server for this section." : "No items match your search.")
+            : $"{visible.Count} of {serverItems.Count} server item(s)";
+    }
+
+    private void ServerSearch_TextChanged(object sender, TextChangedEventArgs args) => FilterServerInventory();
+
+    private void ServerList_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (ServerList.SelectedItem is not ServerInventoryItem item) return;
+        ServerDetailName.Text = item.Name;
+        ServerDetailId.Text = item.Id;
+        ServerDetailText.Text = item.Details;
+        ServerReferences.ItemsSource = item.References;
+    }
+
+    private async void ServerRefresh_Click(object sender, RoutedEventArgs args) => await ExecuteAsync(RefreshServerInventoryAsync);
 
     private void LoadCatalog(string path)
     {
@@ -204,6 +261,14 @@ public sealed partial class MainWindow : Window
             $"Connected to {connection.Server} | verified {DateTimeOffset.Parse(connection.CheckedAt).ToLocalTime():HH:mm:ss}");
         DisconnectButton.IsEnabled = connected && !busy;
         DisconnectButton.Visibility = connected && !busy ? Visibility.Visible : Visibility.Collapsed;
+        foreach (var item in Navigation.MenuItems.OfType<NavigationViewItem>())
+            item.IsEnabled = !busy && (item.Tag is not string tag || !tag.StartsWith("server-", StringComparison.Ordinal) || connected);
+        if (!connected)
+        {
+            serverItems = [];
+            FilterServerInventory();
+            if (serverSection is not null) Navigation.SelectedItem = Navigation.MenuItems[0];
+        }
     }
 
     private void UpdateVersions(JsonObject result)
@@ -225,7 +290,7 @@ public sealed partial class MainWindow : Window
     private async Task<JsonObject> RunOperationAsync(string action, object request, CancellationToken token, string passcode = "")
     {
         ActivityBox.Text = $"Starting {action}...";
-        if (action is "Connect" or "Preflight" or "Import")
+        if (action is "Connect" or "Inventory" or "Preflight" or "Import")
         {
             ConnectionDot.Fill = new SolidColorBrush(Colors.Goldenrod);
             ConnectionText.Text = $"Checking server access: {settings.Server}";
@@ -233,7 +298,7 @@ public sealed partial class MainWindow : Window
         var outcome = await worker.RunAsync(action, request, passcode, resetConnection,
             new Progress<string>(text => ActivityBox.Text = text), token);
         resetConnection = false;
-        if (action is "Connect" or "Preflight" or "Import")
+        if (action is "Connect" or "Inventory" or "Preflight" or "Import")
         {
             SetConnection(outcome.Completion.Connection);
             if (!outcome.Completion.Success && connected)
@@ -251,13 +316,17 @@ public sealed partial class MainWindow : Window
         CatalogList.IsEnabled = !value;
         SearchBox.IsEnabled = !value;
         RefreshButton.IsEnabled = !value;
+        ServerList.IsEnabled = !value;
+        ServerSearchBox.IsEnabled = !value;
+        ServerRefreshButton.IsEnabled = !value;
         ConnectButton.IsEnabled = !value;
         DisconnectButton.IsEnabled = !value && connected;
         DisconnectButton.Visibility = !value && connected ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = value;
         CancelButton.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
         OperationProgress.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var item in Navigation.MenuItems.OfType<NavigationViewItem>()) item.IsEnabled = !value;
+        foreach (var item in Navigation.MenuItems.OfType<NavigationViewItem>())
+            item.IsEnabled = !value && (item.Tag is not string tag || !tag.StartsWith("server-", StringComparison.Ordinal) || connected);
         if (Navigation.SettingsItem is NavigationViewItem settingsItem) settingsItem.IsEnabled = !value;
         UpdateSelection();
     }

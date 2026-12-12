@@ -48,6 +48,30 @@ public sealed class MarketReference
     public string Name { get; set; } = "";
 }
 
+public sealed class ServerInventory
+{
+    public string Section { get; set; } = "";
+    public List<ServerInventoryItem> Items { get; set; } = [];
+}
+
+public sealed class ServerInventoryItem
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string Details { get; set; } = "";
+    public List<BootContentReference> References { get; set; } = [];
+}
+
+public sealed class BootContentReference
+{
+    public string Label { get; set; } = "";
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Version { get; set; } = "";
+    public string DisplayText => string.IsNullOrEmpty(Version) ? Name : $"{Name}  |  v{Version}";
+}
+
 public sealed class ImportPlan
 {
     public string PlanId { get; set; } = "";

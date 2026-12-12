@@ -17,6 +17,7 @@
     Created: 2026-12-11
     Change History:
     2026-12-11 - Verify the native WinUI app and existing worker operate together.
+    2026-12-11 - Verify connection-gated server navigation and boot-image content references.
 #>
 
 [CmdletBinding()]
@@ -91,6 +92,7 @@ function Set-Field {
 function Select-Navigation {
     param($Window, [string]$Property, [string]$Value)
     (Find-Control $Window $Property $Value).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    if ($Property -eq 'Name' -and $Value -eq 'Settings') { Wait-Text $Window 'ServerBox' '*' }
 }
 
 function Toggle-Checkbox {
@@ -160,6 +162,20 @@ function Get-DeployRMetadata {
     if ($Type -eq 'StepDefinition') {
         Get-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-steps.json') -Raw | ConvertFrom-Json
     }
+    elseif ($Type -eq 'ContentItem') {
+        [pscustomobject]@{
+            id = 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab'; name = 'WinPE Driver Pack'
+            contentItemType = 'Folder'; contentItemPurpose = 'Drivers'
+        }
+    }
+    elseif ($Type -eq 'BootImage') {
+        [pscustomobject]@{
+            id = '00000003-0000-0000-0000-000000000001'; name = 'Windows PE x64'
+            architecture = 'x64'; platform = 'Windows'; status = 'Generated'
+            relativePath = 'Content/Boot/winpe_amd64.wim'; lastGenerationStatus = 'Generated'
+            driversContentItem = 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab:1'
+        }
+    }
 }
 function Invoke-WebRequest {
     [CmdletBinding()] param($Uri, $Headers, $OutFile, $TimeoutSec)
@@ -197,8 +213,24 @@ function Set-DeployRMetadata {
 
     $window = Start-Window
     Wait-Text $window 'VersionText' '*Client:*Module: 9.8.7*'
+    foreach ($id in @('ServerStepsNav', 'ServerContentNav', 'ServerBootNav')) {
+        if ((Find-Control $window 'Id' $id).Current.IsEnabled) { throw 'Server navigation was enabled before connecting.' }
+    }
     Invoke-Control $window 'Id' 'ConnectButton'
     Wait-Text $window 'ConnectionText' 'Connected to https://example.test:7281*'
+    Select-Navigation $window 'Id' 'ServerStepsNav'
+    Wait-Text $window 'ServerCount' '1 of 1 server item(s)'
+    Set-Field $window 'ServerSearchBox' 'no matching server step'
+    Wait-Text $window 'ServerCount' 'No items match your search.'
+    Set-Field $window 'ServerSearchBox' ''
+    Wait-Text $window 'ServerCount' '1 of 1 server item(s)'
+    Select-Navigation $window 'Id' 'ServerContentNav'
+    Wait-Text $window 'ServerCount' '1 of 1 server item(s)'
+    Select-Navigation $window 'Id' 'ServerBootNav'
+    Wait-Text $window 'ServerDetailText' '*Relative path: Content/Boot/winpe_amd64.wim*'
+    if ($null -eq (Find-Control $window 'Name' 'WinPE Driver Pack  |  v1')) { throw 'Native boot reference did not show its name and assigned version.' }
+    if ($null -eq (Find-Control $window 'Name' 'Not set')) { throw 'Unassigned native boot references were not displayed.' }
+    Select-Navigation $window 'Id' 'StepsNav'
     Invoke-Control $window 'Id' 'ConnectButton'
     Wait-Text $window 'ConnectionText' 'Connected to https://example.test:7281*'
     if (@(Get-Content (Join-Path $root 'connect.log')).Count -ne 1) { throw 'Native Connect did not reuse authentication.' }
@@ -265,6 +297,14 @@ function Set-DeployRMetadata {
     Start-Import $window
     Wait-Text $window 'ConnectionText' 'Connected to * | Import forbidden (403)'
     if (@(Get-Content (Join-Path $root 'connect.log')).Count -ne 1) { throw 'A forbidden native import triggered sign-in.' }
+    Select-Navigation $window 'Id' 'ServerBootNav'
+    Wait-Text $window 'ServerDetailText' '*Relative path: Content/Boot/winpe_amd64.wim*'
+    Invoke-Control $window 'Name' 'Disconnect'
+    Wait-Text $window 'ConnectionText' 'Disconnected*'
+    foreach ($id in @('ServerStepsNav', 'ServerContentNav', 'ServerBootNav')) {
+        if ((Find-Control $window 'Id' $id).Current.IsEnabled) { throw 'Server navigation remained enabled after disconnecting.' }
+    }
+    if ($null -ne (Find-Control $window 'Name' 'WinPE Driver Pack  |  v1')) { throw 'Server references remained visible after disconnecting.' }
     Close-Window $window
 
     $window = Start-Window
@@ -297,6 +337,7 @@ function Set-DeployRMetadata {
     Write-Host 'PASS: published WinUI app launches and reads legacy settings, encrypted passcodes, client versions, and cached catalogs'
     Write-Host 'PASS: native search/selection, GUID skip/cancel/overwrite, name-only confirmations, and forbidden-write connection status'
     Write-Host 'PASS: native theme and overwrite persistence, saved-passcode opt-out, cancellation and closing during sign-in'
+    Write-Host 'PASS: connection-gated server navigation, server search, boot references, and clearing server views on disconnect'
 }
 catch {
     Write-Host "FAIL: $($_.Exception.Message)"

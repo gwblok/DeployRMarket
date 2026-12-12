@@ -18,6 +18,7 @@
     2026-12-11 - Verify forbidden writes retain the connection and report permission guidance.
     2026-12-11 - Test reuse of unchanged referenced content and updates of changed dependencies.
     2026-12-11 - Test conflict approvals, direct updates, dependency skips, and stale scans.
+    2026-12-11 - Verify read-only server inventory and x64 boot-image reference resolution.
 #>
 
 [CmdletBinding()]
@@ -105,6 +106,9 @@ function Connect-DeployR {
 function Get-DeployRMetadata {
     [CmdletBinding()] param([string]$Type, [string]$Id)
     if (-not $script:authenticated) { throw 'Authentication state was lost.' }
+    if ($Type -eq 'BootImage') {
+        return (Get-Content -LiteralPath "$env:MARKET_TEST_LOG.boot" -Raw | ConvertFrom-Json)
+    }
     if ($Type -eq 'ContentItem') {
         if (Test-Path -LiteralPath "$env:MARKET_TEST_LOG.scan-error") { throw 'Fixture inventory read failed.' }
         if ($Id -and $Id -ne 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab') { throw 'Incorrect content lookup.' }
@@ -217,6 +221,60 @@ function Invoke-DeployRRestMethod {
             throw 'The worker wrote to the server before all approvals and checks were complete.'
         }
     }
+
+    # Inventory must reuse authentication, exclude built-ins, and never write metadata.
+    $inventorySession = @{}
+    @(
+        @{ id = $stepIds[0]; name = 'Custom step'; readOnly = $false; typeName = 'Script' }
+        @{ id = $stepIds[1]; name = 'Built-in step'; readOnly = $true }
+    ) | ConvertTo-Json | Set-Content "$env:MARKET_TEST_LOG.steps"
+    $contentMetadata | ConvertTo-Json -Depth 10 | Set-Content "$env:MARKET_TEST_LOG.existing"
+    @(
+        @{
+            id = '00000003-0000-0000-0000-000000000001'; name = 'Windows PE x64'
+            architecture = 'X64'; platform = 'Windows'; status = 'Generated'
+            relativePath = 'Content/Boot/winpe_amd64.wim'; lastGenerationStatus = 'Generated'
+            driversContentItem = "${contentId}:1"
+            extraFilesContentItem = '11111111-2222-3333-4444-555555555555:2'
+        }
+        @{ id = 'other-image'; name = 'ARM image'; architecture = 'arm64'; platform = 'Windows' }
+    ) | ConvertTo-Json -Depth 10 | Set-Content "$env:MARKET_TEST_LOG.boot"
+    $beforeInventory = @(Get-Content $env:MARKET_TEST_LOG).Count
+    $inventoryRequest = @{ server = $request.server; modulePath = $module; section = 'steps' }
+    $inventory = Invoke-FixtureOperation -Name 'inventory-steps' -Action Inventory -Request $inventoryRequest -Session $inventorySession
+    if ($inventory.items.Count -ne 1 -or $inventory.items[0].name -ne 'Custom step') { throw 'Inventory did not exclude built-in steps.' }
+    $inventoryRequest.section = 'content'
+    $inventory = Invoke-FixtureOperation -Name 'inventory-content' -Action Inventory -Request $inventoryRequest -Session $inventorySession
+    if ($inventory.items.Count -ne 1 -or $inventory.items[0].id -ne $contentId) { throw 'Content inventory was not returned.' }
+    $inventoryRequest.section = 'boot'
+    $inventory = Invoke-FixtureOperation -Name 'inventory-boot' -Action Inventory -Request $inventoryRequest -Session $inventorySession
+    if ($inventory.items.Count -ne 1 -or $inventory.items[0].references.Count -ne 5) { throw 'Boot inventory did not return one Windows x64 image and its five reference slots.' }
+    $driverReference = $inventory.items[0].references | Where-Object label -eq 'Drivers'
+    $certificateReference = $inventory.items[0].references | Where-Object label -eq 'Certificate'
+    $extraReference = $inventory.items[0].references | Where-Object label -eq 'Extra files'
+    if ($driverReference.name -ne 'Shared' -or $driverReference.version -ne '1' -or
+        $certificateReference.name -ne 'Not set' -or $extraReference.name -notlike 'Unavailable content item*') {
+        throw 'Boot references did not distinguish assigned, unassigned, and unavailable content.'
+    }
+    $inventoryCalls = @(Get-Content $env:MARKET_TEST_LOG | Select-Object -Skip $beforeInventory)
+    if (@($inventoryCalls | Where-Object { $_ -eq 'connect' }).Count -ne 1) { throw 'Inventory did not reuse the authenticated session.' }
+    Assert-NoFixtureWrites -Since $beforeInventory
+    '[]' | Set-Content "$env:MARKET_TEST_LOG.boot"
+    $inventory = Invoke-FixtureOperation -Name 'inventory-no-boot' -Action Inventory -Request $inventoryRequest -Session $inventorySession
+    if ($inventory.items.Count -ne 0) { throw 'Missing x64 images did not return an empty list.' }
+    $inventoryRequest.section = 'content'
+    'fixture read failure' | Set-Content "$env:MARKET_TEST_LOG.scan-error"
+    $failedRead = $false
+    try { $null = Invoke-FixtureOperation -Name 'inventory-failed' -Action Inventory -Request $inventoryRequest -Session $inventorySession }
+    catch {
+        if ($_.Exception.Message -notlike '*Fixture inventory read failed*') { throw }
+        $failedRead = $true
+    }
+    if (-not $failedRead) { throw 'A failed inventory read was reported as success.' }
+    Remove-Item -LiteralPath "$env:MARKET_TEST_LOG.scan-error"
+    Assert-NoFixtureWrites -Since $beforeInventory
+    Remove-Item -LiteralPath "$env:MARKET_TEST_LOG.existing", "$env:MARKET_TEST_LOG.boot"
+    Write-Host 'PASS: read-only custom steps/content/boot inventory, named versioned references, empty images, and session reuse'
 
     # Keep one authenticated session across scan and apply, exactly as the window does.
     @{ id = $stepIds[0]; name = 'First' } | ConvertTo-Json | Set-Content "$env:MARKET_TEST_LOG.steps"

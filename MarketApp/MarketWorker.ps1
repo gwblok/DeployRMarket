@@ -31,12 +31,13 @@
     2026-12-11 - Reuse referenced content when its metadata and version hashes already match.
     2026-12-11 - Scan import conflicts and require approvals before explicit create/update operations.
     2026-12-11 - Expose read-only local client information to the WinUI front end.
+    2026-12-11 - Browse custom server steps, content items, and Windows x64 boot-image references.
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Preflight', 'Import', 'Session')]
+    [ValidateSet('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Inventory', 'Preflight', 'Import', 'Session')]
     [string]$Action,
 
     [Parameter(Mandatory)]
@@ -252,6 +253,82 @@ function New-ImportPlanItem {
     }
 }
 
+function Get-MarketInventory {
+    param([ValidateSet('steps', 'content', 'boot')][string]$Section)
+
+    $items = switch ($Section) {
+        'steps' {
+            foreach ($step in @($Session.stepDefinitions | Where-Object { $_.readOnly -ne $true } | Sort-Object name)) {
+                @{
+                    id = [string]$step.id; name = [string]$step.name
+                    summary = [string]$step.typeName
+                    details = [string]$step.description
+                    references = @()
+                }
+            }
+        }
+        'content' {
+            foreach ($content in @(Get-DeployRMetadata -Type ContentItem -ErrorAction Stop | Where-Object { $_ } | Sort-Object name)) {
+                $versions = @($content.versions | Where-Object { $_ } | Sort-Object versionNo -Descending |
+                    ForEach-Object { "v$($_.versionNo) - $($_.status)" })
+                @{
+                    id = [string]$content.id; name = [string]$content.name
+                    summary = "$($content.contentItemType) | $($content.contentItemPurpose)"
+                    details = @(
+                        [string]$content.description
+                        "Versions: $(if ($versions.Count) { $versions -join ', ' } else { 'Not included in server metadata' })"
+                    ) -join "`n`n"
+                    references = @()
+                }
+            }
+        }
+        'boot' {
+            $images = @(Get-DeployRMetadata -Type BootImage -ErrorAction Stop |
+                Where-Object { $_.platform -eq 'Windows' -and $_.architecture -eq 'x64' } | Sort-Object name)
+            $contentItems = @(Get-DeployRMetadata -Type ContentItem -ErrorAction Stop | Where-Object { $_ })
+            $referenceFields = [ordered]@{
+                certificateContentItem = 'Certificate'
+                driversContentItem = 'Drivers'
+                stifleRClientContentItem = 'StifleR client'
+                winREContentItem = 'Windows recovery environment'
+                extraFilesContentItem = 'Extra files'
+            }
+            foreach ($image in $images) {
+                $references = @(
+                    foreach ($field in $referenceFields.Keys) {
+                        $value = [string]$image.$field
+                        $contentId = ''
+                        $version = ''
+                        $name = 'Not set'
+                        if (-not [string]::IsNullOrWhiteSpace($value)) {
+                            $parts = $value -split ':', 2
+                            $contentId = $parts[0]
+                            $version = if ($parts.Count -eq 2) { $parts[1] } else { '' }
+                            $match = $contentItems | Where-Object { [string]$_.id -eq $contentId } | Select-Object -First 1
+                            $name = if ($match) { [string]$match.name } else { "Unavailable content item ($contentId)" }
+                        }
+                        @{ label = $referenceFields[$field]; id = $contentId; name = $name; version = $version }
+                    }
+                )
+                @{
+                    id = [string]$image.id; name = [string]$image.name
+                    summary = "$($image.architecture) | $($image.platform) | $($image.status)"
+                    details = @(
+                        [string]$image.description
+                        "Architecture: $($image.architecture)"
+                        "Platform: $($image.platform)"
+                        "Status: $($image.status)"
+                        "Relative path: $($image.relativePath)"
+                        "Last generation status: $($image.lastGenerationStatus)"
+                    ) -join "`n`n"
+                    references = $references
+                }
+            }
+        }
+    }
+    return @{ section = $Section; items = @($items | Where-Object { $_ }) }
+}
+
 function Update-MarketContent {
     param([object]$Item)
     Set-DeployRMetadata -Type ContentItem -Object $Item.expected -ErrorAction Stop | Out-Null
@@ -280,7 +357,7 @@ if ($Action -eq 'Session') {
         $errorMessage = $null
         $errorKind = $null
         try {
-            if ($command.action -notin @('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Preflight', 'Import')) { throw 'Invalid session operation.' }
+            if ($command.action -notin @('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Inventory', 'Preflight', 'Import')) { throw 'Invalid session operation.' }
             if ($command.resetConnection) { $connection.Clear() }
             & $PSCommandPath -Action $command.action -WorkDirectory $operationDirectory -Session $connection -ConnectionPasscode ([string]$command.passcode)
             $success = $true
@@ -387,6 +464,17 @@ try {
                 clientVersion = $clientInfo.clientVersion
             } | ConvertTo-Json | Set-Content -LiteralPath $resultPath -Encoding utf8
             Write-Activity "Connection verified to $server."
+        }
+        'Inventory' {
+            $server = Get-ServerUrl ([string]$request.server)
+            if (-not $PSBoundParameters.ContainsKey('ConnectionPasscode')) { $passcode = [Console]::In.ReadLine() }
+            $clientInfo = Get-MarketClientInfo -ModulePath ([string]$request.modulePath)
+            Connect-MarketServer -Server $server -ModulePath $clientInfo.modulePath -Passcode $passcode
+            $passcode = $null
+            Write-Activity "Reading server inventory: $($request.section). No server changes will be made."
+            Get-MarketInventory -Section ([string]$request.section) |
+                ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $resultPath -Encoding utf8
+            Write-Activity 'Server inventory refreshed.'
         }
         { $_ -in @('Preflight', 'Import') } {
             $server = Get-ServerUrl ([string]$request.server)

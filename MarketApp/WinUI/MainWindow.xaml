@@ -38,6 +38,20 @@
                 <NavigationViewItem Content="Task sequences" Tag="tasks">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Bullets" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItemSeparator />
+                <NavigationViewItemHeader Content="YOUR DEPLOYR SERVER" />
+                <NavigationViewItem Content="Custom step definitions" Tag="server-steps" IsEnabled="False"
+                                    AutomationProperties.AutomationId="ServerStepsNav">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Library" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Content items" Tag="server-content" IsEnabled="False"
+                                    AutomationProperties.AutomationId="ServerContentNav">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Folder" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="x64 boot images" Tag="server-boot" IsEnabled="False"
+                                    AutomationProperties.AutomationId="ServerBootNav">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Save" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.PaneFooter>
                 <TextBlock Text="Built for DeployR" Margin="24,16" FontSize="12"
@@ -146,6 +160,56 @@
                             <Button x:Name="ImportButton" Grid.Column="1" Content="Import selected" Style="{StaticResource AccentButtonStyle}"
                                     Click="Import_Click" IsEnabled="False" AutomationProperties.AutomationId="ImportButton" />
                         </Grid>
+                    </Grid>
+                    <Grid x:Name="ServerPane" Visibility="Collapsed" RowSpacing="14">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBox x:Name="ServerSearchBox" PlaceholderText="Search server items" TextChanged="ServerSearch_TextChanged"
+                                     AutomationProperties.AutomationId="ServerSearchBox" />
+                            <Button x:Name="ServerRefreshButton" Grid.Column="1" Content="Refresh server" Click="ServerRefresh_Click"
+                                    AutomationProperties.AutomationId="ServerRefreshButton" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnSpacing="18">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                            <Border CornerRadius="12" Padding="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                <ListView x:Name="ServerList" SelectionMode="Single" SelectionChanged="ServerList_SelectionChanged"
+                                          AutomationProperties.AutomationId="ServerList">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Spacing="4" Margin="4,10">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Summary}" FontSize="12" TextWrapping="Wrap"
+                                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Border>
+                            <Border Grid.Column="1" CornerRadius="12" Padding="20" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel Spacing="16">
+                                        <TextBlock x:Name="ServerDetailName" Text="Select an item" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                                        <TextBlock x:Name="ServerDetailId" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                        <TextBlock x:Name="ServerDetailText" Text="Read-only information from your connected DeployR server."
+                                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="ServerDetailText" />
+                                        <ItemsControl x:Name="ServerReferences">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Spacing="6" Margin="0,0,0,16">
+                                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                                        <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" IsTextSelectionEnabled="True"
+                                                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                                        <TextBlock Text="{Binding Id}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                        <TextBlock x:Name="ServerCount" Grid.Row="2" TextWrapping="Wrap" AutomationProperties.AutomationId="ServerCount" />
                     </Grid>
                     <ScrollViewer x:Name="SettingsPane" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
                                   AutomationProperties.AutomationId="SettingsScroll">

@@ -12,6 +12,17 @@ multi-select catalog, a selected-step details pane, native conflict dialogs, and
 a collapsible activity drawer. Navigation adapts to the window width.
 Applications, Scripts, and Task Sequences remain explicitly marked as coming soon.
 
+The **Your DeployR server** navigation section becomes available after connecting.
+It provides read-only, searchable lists of custom step definitions (excluding
+read-only built-in definitions), content items, and Windows x64 boot images.
+Select a boot image to see its status, relative path, and certificate, drivers,
+StifleR client, Windows recovery environment, and extra-files content references,
+including assigned versions. Unassigned references show **Not set**; unresolved
+content IDs are identified explicitly. Each page loads live data when opened;
+use **Refresh server** to reload changes made elsewhere. Disconnecting or changing
+connection settings clears these views and disables their navigation entries.
+These pages never modify content, boot-image assignments, or generate images.
+
 1. Run `Start-MarketApp-WinUI.cmd` from this checkout after building, or launch
    `WinUI\artifacts\win-x64\DeployRMarket.exe` directly.
 2. Existing settings and optionally saved passcodes load from
