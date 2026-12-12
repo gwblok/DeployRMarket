@@ -94,7 +94,13 @@ From the `MarketApp` directory:
 The build script prefers the SDK at
 `%LOCALAPPDATA%\DeployRMarket\BuildTools\dotnet\dotnet.exe`, if present, then
 `dotnet.exe` on PATH. An explicit SDK can be selected with `-DotNetPath`.
-The default release output is `WinUI\artifacts\win-x64`, excluded from Git.
+The default publish output remains `WinUI\artifacts\win-x64`. Each successful
+build also creates `WinUI\releases\1.0.YYMM.DDHH\DeployRMarket-1.0.YYMM.DDHH-win-x64.zip`
+and sets the application version to `1.0.YYMM.DDHH` using local build time
+(for example, `1.0.2612.1210` for December 12, 2026 at 10 AM). Both output
+directories are excluded from Git. The version has hourly precision: an existing
+release is never overwritten, so wait until the next hour to build again.
+An `-OutputDirectory` override must not overlap `WinUI\releases`.
 Source Link is disabled because its current GitHub provider rejects this
 repository's SHA-256 Git object IDs. This does not affect application behavior.
 
