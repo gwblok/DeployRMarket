@@ -19,6 +19,8 @@
     2026-12-11 - Test reuse of unchanged referenced content and updates of changed dependencies.
     2026-12-11 - Test conflict approvals, direct updates, dependency skips, and stale scans.
     2026-12-11 - Verify read-only server inventory and x64 boot-image reference resolution.
+    2026-12-11 - Verify full content-item details include item tags and separate version tags.
+    2026-12-11 - Test guarded metadata edits, tag modes, activation, stale selections, and partial permission failures.
 #>
 
 [CmdletBinding()]
@@ -104,8 +106,19 @@ function Connect-DeployR {
     $script:authenticated = $true
 }
 function Get-DeployRMetadata {
-    [CmdletBinding()] param([string]$Type, [string]$Id)
+    [CmdletBinding()] param([string]$Type, [string]$Id, [int]$Version)
     if (-not $script:authenticated) { throw 'Authentication state was lost.' }
+    if ((Test-Path -LiteralPath "$env:MARKET_TEST_LOG.editor-item") -and $Type -in @('ContentItem', 'ContentItemVersion')) {
+        if ($Type -eq 'ContentItemVersion') {
+            return (Get-Content -LiteralPath "$env:MARKET_TEST_LOG.editor-v$Version" -Raw | ConvertFrom-Json)
+        }
+        $item = Get-Content -LiteralPath "$env:MARKET_TEST_LOG.editor-item" -Raw | ConvertFrom-Json
+        $item | Add-Member -NotePropertyName versions -NotePropertyValue @(
+            Get-Content -LiteralPath "$env:MARKET_TEST_LOG.editor-v1" -Raw | ConvertFrom-Json
+            Get-Content -LiteralPath "$env:MARKET_TEST_LOG.editor-v2" -Raw | ConvertFrom-Json
+        ) -Force
+        return $item
+    }
     if ($Type -eq 'BootImage') {
         return (Get-Content -LiteralPath "$env:MARKET_TEST_LOG.boot" -Raw | ConvertFrom-Json)
     }
@@ -113,6 +126,10 @@ function Get-DeployRMetadata {
         if (Test-Path -LiteralPath "$env:MARKET_TEST_LOG.scan-error") { throw 'Fixture inventory read failed.' }
         if ($Id -and $Id -ne 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab') { throw 'Incorrect content lookup.' }
         if (Test-Path -LiteralPath "$env:MARKET_TEST_LOG.existing") {
+            if (-not $Id -and (Test-Path -LiteralPath "$env:MARKET_TEST_LOG.summary")) {
+                return (Get-Content -LiteralPath "$env:MARKET_TEST_LOG.existing" -Raw | ConvertFrom-Json |
+                    Select-Object id, name, contentItemType, contentItemPurpose)
+            }
             return (Get-Content -LiteralPath "$env:MARKET_TEST_LOG.existing" -Raw | ConvertFrom-Json)
         }
         if (-not $Id) { return }
@@ -143,6 +160,15 @@ function Import-DeployRStepDefinition {
 function Set-DeployRMetadata {
     [CmdletBinding()] param([string]$Type, [object]$Object)
     if (-not $script:authenticated -or -not $Object.id) { throw 'Invalid metadata update.' }
+    if (Test-Path -LiteralPath "$env:MARKET_TEST_LOG.editor-item") {
+        if ($Type -eq 'ContentItemVersion' -and $Object.versionNo -eq 2 -and (Test-Path -LiteralPath "$env:MARKET_TEST_LOG.editor-deny")) {
+            throw [Net.Http.HttpRequestException]::new('Fixture metadata write forbidden.', $null, [Net.HttpStatusCode]::Forbidden)
+        }
+        $suffix = if ($Type -eq 'ContentItemVersion') { "v$($Object.versionNo)" } else { 'item' }
+        $Object | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath "$env:MARKET_TEST_LOG.editor-$suffix"
+        Add-Content $env:MARKET_TEST_LOG "edit:$suffix"
+        return
+    }
     $call = if ($Type -eq 'StepDefinition') { 'step-update' } else { 'content-update' }
     Add-Content $env:MARKET_TEST_LOG $call
 }
@@ -217,7 +243,7 @@ function Invoke-DeployRRestMethod {
     function Assert-NoFixtureWrites {
         param([int]$Since)
         if (@(Get-Content $env:MARKET_TEST_LOG | Select-Object -Skip $Since |
-            Where-Object { $_ -in @('content', 'step', 'content-update', 'step-update', 'upload') }).Count -gt 0) {
+            Where-Object { $_ -in @('content', 'step', 'content-update', 'step-update', 'upload') -or $_ -like 'edit:*' }).Count -gt 0) {
             throw 'The worker wrote to the server before all approvals and checks were complete.'
         }
     }
@@ -246,6 +272,26 @@ function Invoke-DeployRRestMethod {
     $inventoryRequest.section = 'content'
     $inventory = Invoke-FixtureOperation -Name 'inventory-content' -Action Inventory -Request $inventoryRequest -Session $inventorySession
     if ($inventory.items.Count -ne 1 -or $inventory.items[0].id -ne $contentId) { throw 'Content inventory was not returned.' }
+    $taggedContent = $contentMetadata | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+    $taggedContent.tags = @('item-tag', 'shared')
+    $taggedContent.versions[0] | Add-Member -NotePropertyName tags -NotePropertyValue @('version-tag', 'stable')
+    $taggedContent.versions += [pscustomobject]@{ versionNo = 2; status = 'Draft'; tags = @() }
+    $taggedContent | ConvertTo-Json -Depth 10 | Set-Content "$env:MARKET_TEST_LOG.existing"
+    'summary only' | Set-Content "$env:MARKET_TEST_LOG.summary"
+    $inventoryRequest.contentId = $contentId
+    $inventory = Invoke-FixtureOperation -Name 'inventory-content-tags' -Action Inventory -Request $inventoryRequest -Session $inventorySession
+    $detail = $inventory.items[0].details
+    $firstVersion = $inventory.items[0].versions | Where-Object versionNo -eq 1
+    $secondVersion = $inventory.items[0].versions | Where-Object versionNo -eq 2
+    if ($detail -notlike '*Content item tags: item-tag, shared*' -or
+        $firstVersion.status -ne 'Active' -or ($firstVersion.tags -join ',') -ne 'version-tag,stable' -or
+        $secondVersion.status -ne 'Draft' -or $secondVersion.tags.Count -ne 0) { throw 'Full content-item tags and individual version tags were not shown.' }
+    $taggedContent.tags = $null
+    $taggedContent | ConvertTo-Json -Depth 10 | Set-Content "$env:MARKET_TEST_LOG.existing"
+    $inventory = Invoke-FixtureOperation -Name 'inventory-content-no-tags' -Action Inventory -Request $inventoryRequest -Session $inventorySession
+    if ($inventory.items[0].details -notlike '*Content item tags: None*') { throw 'Untagged content items were not identified.' }
+    $inventoryRequest.Remove('contentId')
+    Remove-Item -LiteralPath "$env:MARKET_TEST_LOG.summary"
     $inventoryRequest.section = 'boot'
     $inventory = Invoke-FixtureOperation -Name 'inventory-boot' -Action Inventory -Request $inventoryRequest -Session $inventorySession
     if ($inventory.items.Count -ne 1 -or $inventory.items[0].references.Count -ne 5) { throw 'Boot inventory did not return one Windows x64 image and its five reference slots.' }
@@ -275,6 +321,87 @@ function Invoke-DeployRRestMethod {
     Assert-NoFixtureWrites -Since $beforeInventory
     Remove-Item -LiteralPath "$env:MARKET_TEST_LOG.existing", "$env:MARKET_TEST_LOG.boot"
     Write-Host 'PASS: read-only custom steps/content/boot inventory, named versioned references, empty images, and session reuse'
+
+    $editorItem = @{ id = $contentId; name = 'Shared'; tags = @('keep'); description = 'Preserve item notes' }
+    $editorItem | ConvertTo-Json | Set-Content "$env:MARKET_TEST_LOG.editor-item"
+    foreach ($number in 1, 2) {
+        @{
+            id = [guid]::NewGuid().ToString(); contentItemId = $contentId; versionNo = $number
+            status = 'In_Development'; tags = @('keep'); hash = 'preserve-hash'; installationCommandLine = 'preserve.exe'
+        } | ConvertTo-Json | Set-Content "$env:MARKET_TEST_LOG.editor-v$number"
+    }
+    $editSession = @{}
+    $editBase = @{ server = $request.server; modulePath = $module }
+    $beforeEdits = @(Get-Content $env:MARKET_TEST_LOG).Count
+    $editable = Invoke-FixtureOperation -Name 'editable-inventory' -Action EditInventory -Request $editBase -Session $editSession
+    if ($editable.targets.Count -ne 3) { throw 'The editor must expose item tags and both explicit version rows.' }
+    Assert-NoFixtureWrites -Since $beforeEdits
+    $editRequest = $editBase.Clone()
+    $editRequest.confirmed = $true
+    $editRequest.status = 'Active'
+    $editRequest.tagMode = 'Add'
+    $editRequest.tags = @('new')
+    $editRequest.targets = @($editable.targets | Where-Object { $null -eq $_.versionNo -or $_.versionNo -eq 1 })
+    $edited = Invoke-FixtureOperation -Name 'edit-item-and-v1' -Action EditContent -Request $editRequest -Session $editSession
+    $savedItem = Get-Content "$env:MARKET_TEST_LOG.editor-item" -Raw | ConvertFrom-Json
+    $savedV1 = Get-Content "$env:MARKET_TEST_LOG.editor-v1" -Raw | ConvertFrom-Json
+    $savedV2 = Get-Content "$env:MARKET_TEST_LOG.editor-v2" -Raw | ConvertFrom-Json
+    if ($edited.updated -ne 2 -or $savedV1.status -ne 'Active' -or
+        ($savedItem.tags -join ',') -ne 'keep,new' -or ($savedV1.tags -join ',') -ne 'keep,new' -or
+        $savedV2.status -ne 'In_Development' -or ($savedV2.tags -join ',') -ne 'keep' -or
+        $savedV1.hash -ne 'preserve-hash' -or $savedV1.installationCommandLine -ne 'preserve.exe' -or
+        $savedItem.description -ne 'Preserve item notes') { throw 'Metadata edits changed unselected versions or unrelated fields.' }
+    if ($savedItem.PSObject.Properties['versions']) { throw 'Item-tag updates must not send nested version metadata.' }
+    $noopRequest = $editRequest.Clone()
+    $noopRequest.targets = @(@{ contentId = $contentId; versionNo = 1; status = $savedV1.status; tags = @($savedV1.tags) })
+    $beforeNoop = @(Get-Content $env:MARKET_TEST_LOG).Count
+    $noop = Invoke-FixtureOperation -Name 'edit-noop' -Action EditContent -Request $noopRequest -Session $editSession
+    if ($noop.unchanged -ne 1 -or $noop.updated -ne 0) { throw 'An already-current target was unnecessarily updated.' }
+    Assert-NoFixtureWrites -Since $beforeNoop
+    ($editRequest.targets | Where-Object { $null -eq $_.versionNo }).tags = @($savedItem.tags)
+    $editRequest.tags = @('would-change-first-target')
+    $beforeStale = @(Get-Content $env:MARKET_TEST_LOG).Count
+    $staleRejected = $false
+    try { $null = Invoke-FixtureOperation -Name 'edit-stale' -Action EditContent -Request $editRequest -Session $editSession }
+    catch {
+        if ($_.Exception.Message -notlike '*changed since it was loaded*') { throw }
+        $staleRejected = $true
+    }
+    if (-not $staleRejected) { throw 'A stale metadata edit was accepted.' }
+    Assert-NoFixtureWrites -Since $beforeStale
+    foreach ($mode in @('Remove', 'Replace', 'Clear')) {
+        $editable = Invoke-FixtureOperation -Name "editable-$mode" -Action EditInventory -Request $editBase -Session $editSession
+        $editRequest.targets = @($editable.targets | Where-Object { $_.versionNo -eq 1 })
+        $editRequest.status = ''
+        $editRequest.tagMode = $mode
+        $editRequest.tags = @('new')
+        $edited = Invoke-FixtureOperation -Name "edit-$mode" -Action EditContent -Request $editRequest -Session $editSession
+        $savedV1 = Get-Content "$env:MARKET_TEST_LOG.editor-v1" -Raw | ConvertFrom-Json
+        $expectedTags = switch ($mode) { 'Remove' { 'keep' } 'Replace' { 'new' } 'Clear' { '' } }
+        if (($savedV1.tags -join ',') -ne $expectedTags -or $savedV1.status -ne 'Active') { throw "Incorrect $mode tag edit." }
+    }
+    $editable = Invoke-FixtureOperation -Name 'editable-partial' -Action EditInventory -Request $editBase -Session $editSession
+    $editRequest.targets = @($editable.targets | Where-Object { $null -ne $_.versionNo })
+    $editRequest.tagMode = 'Add'
+    $editRequest.tags = @('partial')
+    'deny' | Set-Content "$env:MARKET_TEST_LOG.editor-deny"
+    $edited = Invoke-FixtureOperation -Name 'edit-partial' -Action EditContent -Request $editRequest -Session $editSession
+    if ($edited.updated -ne 1 -or $edited.failed -ne 1 -or
+        @($edited.results | Where-Object { $_.outcome -eq 'Failed' -and $_.error -like '*Permission denied (403)*' }).Count -ne 1) {
+        throw 'Partial permission failure was not reported accurately.'
+    }
+    $editRequest.confirmed = $false
+    $beforeUnconfirmed = @(Get-Content $env:MARKET_TEST_LOG).Count
+    $unconfirmedRejected = $false
+    try { $null = Invoke-FixtureOperation -Name 'edit-unconfirmed' -Action EditContent -Request $editRequest -Session $editSession }
+    catch {
+        if ($_.Exception.Message -notlike '*Confirm the metadata changes*') { throw }
+        $unconfirmedRejected = $true
+    }
+    if (-not $unconfirmedRejected) { throw 'Unconfirmed metadata edits were accepted.' }
+    Assert-NoFixtureWrites -Since $beforeUnconfirmed
+    Remove-Item -LiteralPath "$env:MARKET_TEST_LOG.editor-item", "$env:MARKET_TEST_LOG.editor-v1", "$env:MARKET_TEST_LOG.editor-v2", "$env:MARKET_TEST_LOG.editor-deny"
+    Write-Host 'PASS: explicit activation/tag edits, field preservation, add/remove/replace/clear, stale and unconfirmed rejection, partial 403 reporting'
 
     # Keep one authenticated session across scan and apply, exactly as the window does.
     @{ id = $stepIds[0]; name = 'First' } | ConvertTo-Json | Set-Content "$env:MARKET_TEST_LOG.steps"

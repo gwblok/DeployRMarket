@@ -18,6 +18,9 @@
     Change History:
     2026-12-11 - Verify the native WinUI app and existing worker operate together.
     2026-12-11 - Verify connection-gated server navigation and boot-image content references.
+    2026-12-11 - Verify selected content-item details show item and version tags.
+    2026-12-11 - Verify boot-image content links select the referenced content item.
+    2026-12-11 - Verify activation and confirmed bulk tag/status edits on explicitly selected rows.
 #>
 
 [CmdletBinding()]
@@ -47,8 +50,13 @@ function Find-Control {
 
 function Invoke-Control {
     param($Window, [string]$Property, [string]$Value)
-    $control = Find-Control $Window $Property $Value
-    if ($null -eq $control) { throw "Control '$Value' was not found." }
+    $control = $null
+    for ($i = 0; $i -lt 100; $i++) {
+        $control = Find-Control $Window $Property $Value
+        if ($null -ne $control -and $control.Current.IsEnabled) { break }
+        Start-Sleep -Milliseconds 100
+    }
+    if ($null -eq $control -or -not $control.Current.IsEnabled) { throw "Control '$Value' did not become available." }
     $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
 }
 
@@ -86,18 +94,35 @@ function Invoke-DialogAction {
 
 function Set-Field {
     param($Window, [string]$Id, [string]$Value)
+    Wait-Text $Window $Id '*'
     (Find-Control $Window 'Id' $Id).GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($Value)
 }
 
 function Select-Navigation {
     param($Window, [string]$Property, [string]$Value)
-    (Find-Control $Window $Property $Value).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $control = $null
+    for ($i = 0; $i -lt 100; $i++) {
+        $control = Find-Control $Window $Property $Value
+        if ($null -ne $control -and $control.Current.IsEnabled) { break }
+        Start-Sleep -Milliseconds 100
+    }
+    if ($null -eq $control -or -not $control.Current.IsEnabled) { throw "Navigation '$Value' did not become available." }
+    $control.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
     if ($Property -eq 'Name' -and $Value -eq 'Settings') { Wait-Text $Window 'ServerBox' '*' }
 }
 
 function Toggle-Checkbox {
     param($Window, [string]$Id)
     (Find-Control $Window 'Id' $Id).GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern).Toggle()
+}
+
+function Select-ComboValue {
+    param($Window, [string]$Id, [string]$Value)
+    Wait-Text $Window $Id '*'
+    $combo = Find-Control $Window 'Id' $Id
+    $combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Expand()
+    (Find-Control $Window 'Name' $Value).GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    $combo.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern).Collapse()
 }
 
 function Start-Window {
@@ -157,16 +182,23 @@ function Connect-DeployR {
     $script:authenticated = $true
 }
 function Get-DeployRMetadata {
-    [CmdletBinding()] param($Type)
+    [CmdletBinding()] param($Type, $Id, $Version)
     if (-not $script:authenticated) { throw 'Fixture authentication was lost.' }
     if ($Type -eq 'StepDefinition') {
         Get-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-steps.json') -Raw | ConvertFrom-Json
     }
     elseif ($Type -eq 'ContentItem') {
-        [pscustomobject]@{
-            id = 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab'; name = 'WinPE Driver Pack'
-            contentItemType = 'Folder'; contentItemPurpose = 'Drivers'
+        $item = Get-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-content-item.json') -Raw | ConvertFrom-Json
+        if ($Id) {
+            $item | Add-Member -NotePropertyName versions -NotePropertyValue @(
+                Get-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-content-versions.json') -Raw | ConvertFrom-Json
+            ) -Force
         }
+        return $item
+    }
+    elseif ($Type -eq 'ContentItemVersion') {
+        Get-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-content-versions.json') -Raw | ConvertFrom-Json |
+            Where-Object versionNo -eq $Version
     }
     elseif ($Type -eq 'BootImage') {
         [pscustomobject]@{
@@ -193,6 +225,18 @@ function Set-DeployRMetadata {
     if (Test-Path (Join-Path $env:MARKET_NATIVE_UI_ROOT 'forbidden')) {
         throw [Net.Http.HttpRequestException]::new('Fixture write forbidden.', $null, [Net.HttpStatusCode]::Forbidden)
     }
+    if ($Type -eq 'ContentItem') {
+        $Object | ConvertTo-Json -Depth 20 | Set-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-content-item.json')
+        Add-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'metadata-writes.log') 'item'
+        return
+    }
+    if ($Type -eq 'ContentItemVersion') {
+        $versions = @(Get-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-content-versions.json') -Raw | ConvertFrom-Json)
+        $versions = @($versions | ForEach-Object { if ($_.versionNo -eq $Object.versionNo) { $Object } else { $_ } })
+        ConvertTo-Json -InputObject $versions -Depth 20 | Set-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'server-content-versions.json')
+        Add-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'metadata-writes.log') "version:$($Object.versionNo)"
+        return
+    }
     Add-Content (Join-Path $env:MARKET_NATIVE_UI_ROOT 'writes.log') "update:$($Object.id)"
 }
 '@ | Set-Content (Join-Path $module 'DeployR.Utility.psm1')
@@ -200,6 +244,14 @@ function Set-DeployRMetadata {
     $step = @{ id = $definitionId; name = 'WMI Explorer fixture' }
     $step | ConvertTo-Json | Set-Content (Join-Path $root 'definition.json')
     $step | ConvertTo-Json | Set-Content (Join-Path $root 'server-steps.json')
+    @{
+        id = 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab'; name = 'WinPE Driver Pack'
+        contentItemType = 'Folder'; contentItemPurpose = 'Drivers'; tags = @('WinPE', 'Drivers')
+    } | ConvertTo-Json | Set-Content (Join-Path $root 'server-content-item.json')
+    @(
+        @{ id = [guid]::NewGuid().ToString(); contentItemId = 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab'; versionNo = 1; status = 'Active'; tags = @('production') }
+        @{ id = [guid]::NewGuid().ToString(); contentItemId = 'd819ff51-72a1-4e3c-bdf3-fcb69cf1bbab'; versionNo = 2; status = 'In_Development'; tags = @() }
+    ) | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $root 'server-content-versions.json')
     @{ stepDefinitions = @(
         @{ id = $definitionId; name = $step.name; jsonFile = 'StepDefJSONs/first.json'; referencedContentItems = @() },
         @{ id = '753771ea-0a3b-4e34-9931-301e0971c3c3'; name = 'Other fixture'; jsonFile = 'StepDefJSONs/second.json'; referencedContentItems = @() }
@@ -213,7 +265,7 @@ function Set-DeployRMetadata {
 
     $window = Start-Window
     Wait-Text $window 'VersionText' '*Client:*Module: 9.8.7*'
-    foreach ($id in @('ServerStepsNav', 'ServerContentNav', 'ServerBootNav')) {
+    foreach ($id in @('ServerStepsNav', 'ServerContentNav', 'ServerBootNav', 'ContentEditNav')) {
         if ((Find-Control $window 'Id' $id).Current.IsEnabled) { throw 'Server navigation was enabled before connecting.' }
     }
     Invoke-Control $window 'Id' 'ConnectButton'
@@ -226,10 +278,63 @@ function Set-DeployRMetadata {
     Wait-Text $window 'ServerCount' '1 of 1 server item(s)'
     Select-Navigation $window 'Id' 'ServerContentNav'
     Wait-Text $window 'ServerCount' '1 of 1 server item(s)'
+    $serverList = Find-Control $window 'Id' 'ServerList'
+    $itemCondition = [Windows.Automation.PropertyCondition]::new([Windows.Automation.AutomationElement]::ControlTypeProperty, [Windows.Automation.ControlType]::ListItem)
+    $serverRow = $serverList.FindFirst([Windows.Automation.TreeScope]::Descendants, $itemCondition)
+    $serverRow.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Wait-Text $window 'ServerDetailText' '*Content item tags: WinPE, Drivers*'
+    Wait-Text $window 'ContentVersion_1' 'Active | Tags: production'
+    Wait-Text $window 'ContentVersion_2' 'In_Development | Tags: None'
     Select-Navigation $window 'Id' 'ServerBootNav'
     Wait-Text $window 'ServerDetailText' '*Relative path: Content/Boot/winpe_amd64.wim*'
     if ($null -eq (Find-Control $window 'Name' 'WinPE Driver Pack  |  v1')) { throw 'Native boot reference did not show its name and assigned version.' }
     if ($null -eq (Find-Control $window 'Name' 'Not set')) { throw 'Unassigned native boot references were not displayed.' }
+    if ((Find-Control $window 'Name' 'Not set').Current.IsEnabled) { throw 'An unassigned boot reference was clickable.' }
+    Invoke-Control $window 'Name' 'WinPE Driver Pack  |  v1'
+    Wait-Text $window 'ServerDetailText' '*Content item tags: WinPE, Drivers*'
+    Wait-Text $window 'ContentVersion_1' 'Active | Tags: production'
+    $contentNav = Find-Control $window 'Id' 'ServerContentNav'
+    if (-not $contentNav.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected) {
+        throw 'Clicking a boot reference did not navigate to content items.'
+    }
+    Invoke-Control $window 'Id' 'ActivateVersionButton'
+    Invoke-DialogAction $window 'Apply content metadata changes?' 'Cancel'
+    if (Test-Path (Join-Path $root 'metadata-writes.log')) { throw 'Cancelling activation wrote metadata.' }
+    Invoke-Control $window 'Id' 'ActivateVersionButton'
+    Invoke-DialogAction $window 'Apply content metadata changes?' 'Apply changes'
+    Wait-Text $window 'ContentVersion_2' 'Active | Tags: None'
+    if ((Get-Content (Join-Path $root 'metadata-writes.log')) -ne 'version:2') { throw 'Activation did not update only the selected version.' }
+    $fixtureVersions = @(Get-Content (Join-Path $root 'server-content-versions.json') -Raw | ConvertFrom-Json)
+    ($fixtureVersions | Where-Object versionNo -eq 2).status = 'In_Development'
+    ConvertTo-Json -InputObject $fixtureVersions -Depth 10 | Set-Content (Join-Path $root 'server-content-versions.json')
+    Select-Navigation $window 'Id' 'ContentEditNav'
+    Wait-Text $window 'ContentEditCount' '0 selected | 3 visible item/version row(s)'
+    $editList = Find-Control $window 'Id' 'ContentEditList'
+    $editRows = $editList.FindAll([Windows.Automation.TreeScope]::Descendants, $itemCondition)
+    foreach ($row in $editRows) {
+        if ($null -ne (Find-Control $row 'Name' 'WinPE Driver Pack - item tags') -or
+            $null -ne (Find-Control $row 'Name' 'WinPE Driver Pack - v2')) {
+            $row.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).AddToSelection()
+        }
+    }
+    Wait-Text $window 'ContentEditCount' '2 selected*'
+    Select-ComboValue $window 'ContentEditStatus' 'Active'
+    Select-ComboValue $window 'ContentEditTagMode' 'Add tags'
+    Set-Field $window 'ContentEditTags' 'bulk-tag'
+    Invoke-Control $window 'Id' 'ContentEditApply'
+    Invoke-DialogAction $window 'Apply content metadata changes?' 'Cancel'
+    if (@(Get-Content (Join-Path $root 'metadata-writes.log')).Count -ne 1) { throw 'Cancelling bulk edit wrote metadata.' }
+    Invoke-Control $window 'Id' 'ContentEditApply'
+    Invoke-DialogAction $window 'Apply content metadata changes?' 'Apply changes'
+    Wait-Text $window 'ActivityBox' '*Updated: 2, unchanged: 0, failed: 0.*'
+    $savedContent = Get-Content (Join-Path $root 'server-content-item.json') -Raw | ConvertFrom-Json
+    $savedVersions = @(Get-Content (Join-Path $root 'server-content-versions.json') -Raw | ConvertFrom-Json)
+    if ('bulk-tag' -notin $savedContent.tags -or
+        ($savedVersions | Where-Object versionNo -eq 2).status -ne 'Active' -or
+        'bulk-tag' -notin ($savedVersions | Where-Object versionNo -eq 2).tags -or
+        (($savedVersions | Where-Object versionNo -eq 1).tags -join ',') -ne 'production') {
+        throw 'Bulk edits did not preserve the unselected version or apply tags/status to the selected rows.'
+    }
     Select-Navigation $window 'Id' 'StepsNav'
     Invoke-Control $window 'Id' 'ConnectButton'
     Wait-Text $window 'ConnectionText' 'Connected to https://example.test:7281*'
@@ -301,7 +406,7 @@ function Set-DeployRMetadata {
     Wait-Text $window 'ServerDetailText' '*Relative path: Content/Boot/winpe_amd64.wim*'
     Invoke-Control $window 'Name' 'Disconnect'
     Wait-Text $window 'ConnectionText' 'Disconnected*'
-    foreach ($id in @('ServerStepsNav', 'ServerContentNav', 'ServerBootNav')) {
+    foreach ($id in @('ServerStepsNav', 'ServerContentNav', 'ServerBootNav', 'ContentEditNav')) {
         if ((Find-Control $window 'Id' $id).Current.IsEnabled) { throw 'Server navigation remained enabled after disconnecting.' }
     }
     if ($null -ne (Find-Control $window 'Name' 'WinPE Driver Pack  |  v1')) { throw 'Server references remained visible after disconnecting.' }
@@ -338,6 +443,8 @@ function Set-DeployRMetadata {
     Write-Host 'PASS: native search/selection, GUID skip/cancel/overwrite, name-only confirmations, and forbidden-write connection status'
     Write-Host 'PASS: native theme and overwrite persistence, saved-passcode opt-out, cancellation and closing during sign-in'
     Write-Host 'PASS: connection-gated server navigation, server search, boot references, and clearing server views on disconnect'
+    Write-Host 'PASS: item/version tags, disabled unassigned references, and boot-reference navigation to selected content'
+    Write-Host 'PASS: cancelled/confirmed version activation and bulk item/version tag/status edits preserve unselected versions'
 }
 catch {
     Write-Host "FAIL: $($_.Exception.Message)"

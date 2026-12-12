@@ -52,6 +52,10 @@
                                     AutomationProperties.AutomationId="ServerBootNav">
                     <NavigationViewItem.Icon><SymbolIcon Symbol="Save" /></NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <NavigationViewItem Content="Bulk edit content" Tag="server-edit" IsEnabled="False"
+                                    AutomationProperties.AutomationId="ContentEditNav">
+                    <NavigationViewItem.Icon><SymbolIcon Symbol="Edit" /></NavigationViewItem.Icon>
+                </NavigationViewItem>
             </NavigationView.MenuItems>
             <NavigationView.PaneFooter>
                 <TextBlock Text="Built for DeployR" Margin="24,16" FontSize="12"
@@ -193,13 +197,27 @@
                                         <TextBlock x:Name="ServerDetailId" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                         <TextBlock x:Name="ServerDetailText" Text="Read-only information from your connected DeployR server."
                                                    TextWrapping="Wrap" IsTextSelectionEnabled="True" AutomationProperties.AutomationId="ServerDetailText" />
+                                        <ItemsControl x:Name="ContentVersions">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Spacing="8" Margin="0,0,0,16">
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" AutomationProperties.AutomationId="{Binding AutomationId}" />
+                                                        <Button Content="Activate version" Tag="{Binding}" IsEnabled="{Binding CanActivate}"
+                                                                Click="ActivateVersion_Click" AutomationProperties.AutomationId="ActivateVersionButton" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                         <ItemsControl x:Name="ServerReferences">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Spacing="6" Margin="0,0,0,16">
                                                         <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
-                                                        <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" IsTextSelectionEnabled="True"
-                                                                   Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                                        <HyperlinkButton Tag="{Binding Id}" IsEnabled="{Binding IsAssigned}" Click="BootReference_Click"
+                                                                         Padding="0" HorizontalAlignment="Left" HorizontalContentAlignment="Left">
+                                                            <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap" />
+                                                        </HyperlinkButton>
                                                         <TextBlock Text="{Binding Id}" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                                     </StackPanel>
                                                 </DataTemplate>
@@ -210,6 +228,59 @@
                             </Border>
                         </Grid>
                         <TextBlock x:Name="ServerCount" Grid.Row="2" TextWrapping="Wrap" AutomationProperties.AutomationId="ServerCount" />
+                    </Grid>
+                    <Grid x:Name="ContentEditPane" Visibility="Collapsed" RowSpacing="12">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Select item rows to edit item tags, and version rows to edit version tags/status. No versions are selected automatically."
+                                   TextWrapping="Wrap" />
+                        <Grid Grid.Row="1" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBox x:Name="ContentEditSearch" PlaceholderText="Search name, status, or tags (changing search clears selection)"
+                                     TextChanged="ContentEditSearch_Changed" AutomationProperties.AutomationId="ContentEditSearch" />
+                            <Button x:Name="ContentEditRefresh" Grid.Column="1" Content="Refresh editable content" Click="ContentEditRefresh_Click" />
+                        </Grid>
+                        <ListView x:Name="ContentEditList" Grid.Row="2" SelectionMode="Multiple" IsMultiSelectCheckBoxEnabled="True"
+                                  SelectionChanged="ContentEditSelection_Changed" AutomationProperties.AutomationId="ContentEditList">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Spacing="4" Margin="4,8">
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" FontSize="12" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <ComboBox x:Name="ContentEditStatus" Header="Selected version status" SelectedIndex="0" MinWidth="180"
+                                          AutomationProperties.AutomationId="ContentEditStatus">
+                                    <ComboBoxItem Content="No status change" Tag="" />
+                                    <ComboBoxItem Content="Active" Tag="Active" />
+                                    <ComboBoxItem Content="In development" Tag="In_Development" />
+                                    <ComboBoxItem Content="Deprecated" Tag="Deprecated" />
+                                </ComboBox>
+                                <ComboBox x:Name="ContentEditTagMode" Header="Selected item/version tags" SelectedIndex="0" MinWidth="180"
+                                          AutomationProperties.AutomationId="ContentEditTagMode">
+                                    <ComboBoxItem Content="No tag change" Tag="None" />
+                                    <ComboBoxItem Content="Add tags" Tag="Add" />
+                                    <ComboBoxItem Content="Remove tags" Tag="Remove" />
+                                    <ComboBoxItem Content="Replace all tags" Tag="Replace" />
+                                    <ComboBoxItem Content="Clear all tags" Tag="Clear" />
+                                </ComboBox>
+                                <TextBox x:Name="ContentEditTags" Header="Tags (comma separated)" MinWidth="220"
+                                         AutomationProperties.AutomationId="ContentEditTags" />
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Grid Grid.Row="4">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="ContentEditCount" Text="No rows selected" VerticalAlignment="Center"
+                                       AutomationProperties.AutomationId="ContentEditCount" />
+                            <Button x:Name="ContentEditApply" Grid.Column="1" Content="Review and apply" Click="ContentEditApply_Click"
+                                    Style="{StaticResource AccentButtonStyle}" IsEnabled="False" AutomationProperties.AutomationId="ContentEditApply" />
+                        </Grid>
                     </Grid>
                     <ScrollViewer x:Name="SettingsPane" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"
                                   AutomationProperties.AutomationId="SettingsScroll">

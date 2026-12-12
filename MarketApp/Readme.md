@@ -13,15 +13,46 @@ a collapsible activity drawer. Navigation adapts to the window width.
 Applications, Scripts, and Task Sequences remain explicitly marked as coming soon.
 
 The **Your DeployR server** navigation section becomes available after connecting.
-It provides read-only, searchable lists of custom step definitions (excluding
+It provides searchable lists of custom step definitions (excluding
 read-only built-in definitions), content items, and Windows x64 boot images.
+Selecting a content item loads its full metadata, including content-item tags
+and tags for each version. Untagged items and versions display **None**.
 Select a boot image to see its status, relative path, and certificate, drivers,
 StifleR client, Windows recovery environment, and extra-files content references,
 including assigned versions. Unassigned references show **Not set**; unresolved
-content IDs are identified explicitly. Each page loads live data when opened;
+content IDs are identified explicitly. Click an assigned boot-image content
+reference to open and select that content item, including its item and version tags.
+Each page loads live data when opened;
 use **Refresh server** to reload changes made elsewhere. Disconnecting or changing
 connection settings clears these views and disables their navigation entries.
-These pages never modify content, boot-image assignments, or generate images.
+Boot-image assignments remain read-only; these pages never regenerate images.
+
+### Activate versions and bulk-edit content metadata
+
+Content metadata updates require permission to edit the corresponding content
+items/versions on the connected DeployR server. No content files are uploaded.
+
+1. In **Content items**, select an item and choose **Activate version** beside
+   the desired version. Review the confirmation before applying the status change.
+2. For multiple changes, open **Bulk edit content**. This loads full metadata
+   for each content item and can take longer on large servers.
+3. Explicitly select **item tags** rows for content-item tags and **vN** rows
+   for version tags/status. No versions are selected automatically. Changing
+   the search filter or refreshing clears the selection.
+4. Choose a version status (**Active**, **In development**, **Deprecated**, or
+   no change) and/or a tag operation (**Add**, **Remove**, **Replace all**,
+   **Clear all**, or no change). Enter tags separated by commas. Status changes
+   apply only to selected version rows; tags apply to each selected row.
+5. Choose **Review and apply**, review the server, exact targets, and changes,
+   then confirm. Cancelling makes no server changes.
+
+All selected targets are read and their affected fields checked before the first
+write. If those fields changed since loading, refresh and review again. Unrelated
+metadata and unselected versions are preserved. Writes are not transactional:
+successful updates remain if another target fails, or the operation is cancelled.
+Each write is read back to verify its affected fields. The notification and activity
+log report updated, unchanged, and failed targets, including permission errors.
+If a connection is interrupted, refresh to verify the server's actual state.
 
 1. Run `Start-MarketApp-WinUI.cmd` from this checkout after building, or launch
    `WinUI\artifacts\win-x64\DeployRMarket.exe` directly.

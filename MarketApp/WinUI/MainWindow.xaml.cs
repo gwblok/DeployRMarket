@@ -20,6 +20,7 @@ public sealed partial class MainWindow : Window
     private List<MarketDefinition> definitions = [];
     private List<ServerInventoryItem> serverItems = [];
     private string? serverSection;
+    private List<ContentEditTarget> contentEditTargets = [];
     private CancellationTokenSource? operationCancellation;
     private bool loading = true;
     private bool started;
@@ -83,22 +84,26 @@ public sealed partial class MainWindow : Window
         serverSection = tag?.StartsWith("server-", StringComparison.Ordinal) == true ? tag["server-".Length..] : null;
         CatalogPane.Visibility = tag == "steps" ? Visibility.Visible : Visibility.Collapsed;
         SettingsPane.Visibility = tag == "settings" ? Visibility.Visible : Visibility.Collapsed;
-        ServerPane.Visibility = serverSection is not null ? Visibility.Visible : Visibility.Collapsed;
+        ServerPane.Visibility = serverSection is not null and not "edit" ? Visibility.Visible : Visibility.Collapsed;
+        ContentEditPane.Visibility = serverSection == "edit" ? Visibility.Visible : Visibility.Collapsed;
         PlaceholderPane.Visibility = serverSection is null && tag is not ("steps" or "settings") ? Visibility.Visible : Visibility.Collapsed;
         PageTitle.Text = tag switch
         {
             "steps" => "Step definitions", "settings" => "Settings", "applications" => "Applications",
             "scripts" => "Scripts", "tasks" => "Task sequences",
             "server-steps" => "Your custom step definitions", "server-content" => "Your content items",
-            "server-boot" => "Windows x64 boot images", _ => "DeployR Market"
+            "server-boot" => "Windows x64 boot images", "server-edit" => "Bulk edit content", _ => "DeployR Market"
         };
-        PageSubtitle.Text = serverSection is not null
+        PageSubtitle.Text = serverSection == "edit" ? "Review and update only the item and version rows you select."
+            : serverSection == "content" ? "Browse content, inspect tags, and activate individual versions."
+            : serverSection is not null
             ? "Live, read-only information from your connected DeployR server."
             : tag == "settings"
             ? "Your server. Your workspace. Your preferred look."
             : "Discover useful content. Bring it into your deployments.";
         UpdateSelection();
-        if (serverSection is not null && connected) await ExecuteAsync(RefreshServerInventoryAsync);
+        if (serverSection is not null && connected)
+            await ExecuteAsync(serverSection == "edit" ? RefreshContentEditorAsync : RefreshServerInventoryAsync);
     }
 
     private async Task RefreshServerInventoryAsync(CancellationToken token)
@@ -131,6 +136,7 @@ public sealed partial class MainWindow : Window
         ServerDetailId.Text = "";
         ServerDetailText.Text = "Read-only information from your connected DeployR server.";
         ServerReferences.ItemsSource = null;
+        ContentVersions.ItemsSource = null;
         ServerCount.Text = visible.Count == 0
             ? (serverItems.Count == 0 ? "No items found on the server for this section." : "No items match your search.")
             : $"{visible.Count} of {serverItems.Count} server item(s)";
@@ -138,16 +144,139 @@ public sealed partial class MainWindow : Window
 
     private void ServerSearch_TextChanged(object sender, TextChangedEventArgs args) => FilterServerInventory();
 
-    private void ServerList_SelectionChanged(object sender, SelectionChangedEventArgs args)
+    private async void ServerList_SelectionChanged(object sender, SelectionChangedEventArgs args)
     {
         if (ServerList.SelectedItem is not ServerInventoryItem item) return;
+        ShowServerItem(item);
+        if (serverSection != "content" || !connected || busy) return;
+        await ExecuteAsync(token => LoadServerContentDetailsAsync(item, token));
+    }
+
+    private async Task LoadServerContentDetailsAsync(ServerInventoryItem item, CancellationToken token)
+    {
+        ServerDetailText.Text = "Full content-item details have not loaded. Reselect the item to retry if loading fails.";
+        var result = await RunOperationAsync("Inventory",
+            new { settings.Server, settings.ModulePath, section = "content", contentId = item.Id }, token);
+        var inventory = result.Deserialize<ServerInventory>(MarketJson.Options);
+        if (inventory?.Section != "content" || inventory.Items is null || inventory.Items.Count != 1 ||
+            inventory.Items[0].Id != item.Id || inventory.Items[0].References is null)
+            throw new InvalidDataException("The server did not return the selected content item.");
+        ShowServerItem(inventory.Items[0]);
+    }
+
+    private async void BootReference_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is not HyperlinkButton { Tag: string id } || string.IsNullOrEmpty(id)) return;
+        await ExecuteAsync(async token =>
+        {
+            Navigation.SelectedItem = Navigation.MenuItems.OfType<NavigationViewItem>()
+                .Single(item => item.Tag as string == "server-content");
+            ServerSearchBox.Text = "";
+            await RefreshServerInventoryAsync(token);
+            var item = serverItems.SingleOrDefault(item => item.Id == id)
+                ?? throw new InvalidDataException($"The referenced content item {id} is no longer available on this server.");
+            ServerList.SelectedItem = item;
+            await LoadServerContentDetailsAsync(item, token);
+        });
+    }
+
+    private void ShowServerItem(ServerInventoryItem item)
+    {
         ServerDetailName.Text = item.Name;
         ServerDetailId.Text = item.Id;
         ServerDetailText.Text = item.Details;
         ServerReferences.ItemsSource = item.References;
+        ContentVersions.ItemsSource = item.Versions;
     }
 
     private async void ServerRefresh_Click(object sender, RoutedEventArgs args) => await ExecuteAsync(RefreshServerInventoryAsync);
+
+    private async Task RefreshContentEditorAsync(CancellationToken token)
+    {
+        contentEditTargets = [];
+        FilterContentEditor();
+        ContentEditCount.Text = "Loading editable metadata. Refresh to retry if loading fails.";
+        var result = await RunOperationAsync("EditInventory", new { settings.Server, settings.ModulePath }, token);
+        var inventory = result.Deserialize<ContentEditInventory>(MarketJson.Options)
+            ?? throw new InvalidDataException("The editable content inventory is invalid.");
+        if (inventory.Targets is null || inventory.Targets.Any(target => !Guid.TryParse(target.ContentId, out _) ||
+            target.VersionNo is <= 0 || target.Tags is null))
+            throw new InvalidDataException("The editable inventory has invalid item or version metadata.");
+        contentEditTargets = inventory.Targets;
+        FilterContentEditor();
+    }
+
+    private void FilterContentEditor()
+    {
+        if (loading) return;
+        ContentEditList.SelectedItems.Clear();
+        var query = ContentEditSearch.Text.Trim();
+        ContentEditList.ItemsSource = contentEditTargets.Where(target =>
+            target.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+            target.Summary.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        UpdateContentEditSelection();
+    }
+
+    private void UpdateContentEditSelection()
+    {
+        if (loading) return;
+        ContentEditCount.Text = $"{ContentEditList.SelectedItems.Count} selected | {ContentEditList.Items.Count} visible item/version row(s)";
+        ContentEditApply.IsEnabled = !busy && connected && ContentEditList.SelectedItems.Count > 0;
+    }
+
+    private void ContentEditSearch_Changed(object sender, TextChangedEventArgs args) => FilterContentEditor();
+    private void ContentEditSelection_Changed(object sender, SelectionChangedEventArgs args) => UpdateContentEditSelection();
+    private async void ContentEditRefresh_Click(object sender, RoutedEventArgs args) => await ExecuteAsync(RefreshContentEditorAsync);
+
+    private async void ActivateVersion_Click(object sender, RoutedEventArgs args)
+    {
+        if (sender is not Button { Tag: ContentEditTarget target }) return;
+        await ExecuteAsync(token => ApplyContentChangesAsync([target], "Active", "None", [], token));
+    }
+
+    private async void ContentEditApply_Click(object sender, RoutedEventArgs args) => await ExecuteAsync(async token =>
+    {
+        var targets = ContentEditList.SelectedItems.Cast<ContentEditTarget>().ToList();
+        var status = (string)((ComboBoxItem)ContentEditStatus.SelectedItem).Tag;
+        var tagMode = (string)((ComboBoxItem)ContentEditTagMode.SelectedItem).Tag;
+        var tags = ContentEditTags.Text.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        await ApplyContentChangesAsync(targets, status, tagMode, tags, token);
+    });
+
+    private async Task ApplyContentChangesAsync(List<ContentEditTarget> targets, string status, string tagMode,
+        string[] tags, CancellationToken token)
+    {
+        if (!connected || targets.Count == 0) throw new InvalidOperationException("Connect and select the exact item/version rows to edit.");
+        if (string.IsNullOrEmpty(status) && tagMode == "None") throw new InvalidOperationException("Choose a status or tag change.");
+        if (tagMode is "Add" or "Remove" or "Replace" && tags.Length == 0)
+            throw new InvalidOperationException("Enter tags, or choose Clear all tags to remove every tag.");
+        if (tagMode == "None" && targets.Any(target => target.VersionNo is null))
+            throw new InvalidOperationException("Status changes require selecting version rows, not item-tag rows.");
+        var statusDescription = string.IsNullOrEmpty(status) ? "Unchanged" : status;
+        var tagDescription = tagMode == "None" ? "Unchanged" : tagMode == "Clear" ? "Clear all tags" : $"{tagMode}: {string.Join(", ", tags)}";
+        var summary = $"Server: {settings.Server}\nVersion status: {statusDescription} (version rows only)\nTags: {tagDescription}\n\n" +
+            string.Join("\n", targets.Select(target => $"{target.Title} [{target.ContentId}] - {target.Summary}")) +
+            "\n\nOnly these rows will be changed. Existing metadata is checked before any writes. Changes are not transactional; successful updates are not rolled back if another row fails.";
+        if (await AskAsync("Apply content metadata changes?", summary, "Apply changes") != ContentDialogResult.Primary) return;
+        var result = await RunOperationAsync("EditContent",
+            new { settings.Server, settings.ModulePath, targets, status, tagMode, tags, confirmed = true }, token);
+        var outcome = result.Deserialize<ContentEditResult>(MarketJson.Options)
+            ?? throw new InvalidDataException("The server returned no metadata-edit results.");
+        var outcomeText = $"Updated: {outcome.Updated}, unchanged: {outcome.Unchanged}, failed: {outcome.Failed}.";
+        var targetNames = targets.ToDictionary(target => target.Key, target => target.Title);
+        var details = string.Join("\n", outcome.Results.Select(row =>
+            $"{targetNames.GetValueOrDefault(row.Key, row.Key)}: {row.Outcome}{(string.IsNullOrEmpty(row.Error) ? "" : $" - {row.Error}")}"));
+        // Show write outcomes even if the follow-up read fails after a partial update.
+        Notify("Content metadata changes", outcomeText, outcome.Failed > 0 ? InfoBarSeverity.Error : InfoBarSeverity.Success);
+        ActivityDrawer.IsExpanded = true;
+        try
+        {
+            if (serverSection == "edit") await RefreshContentEditorAsync(token);
+            else if (ServerList.SelectedItem is ServerInventoryItem selected) await LoadServerContentDetailsAsync(selected, token);
+        }
+        finally { ActivityBox.Text += $"\n{outcomeText}\n{details}"; }
+    }
 
     private void LoadCatalog(string path)
     {
@@ -267,6 +396,8 @@ public sealed partial class MainWindow : Window
         {
             serverItems = [];
             FilterServerInventory();
+            contentEditTargets = [];
+            FilterContentEditor();
             if (serverSection is not null) Navigation.SelectedItem = Navigation.MenuItems[0];
         }
     }
@@ -290,7 +421,7 @@ public sealed partial class MainWindow : Window
     private async Task<JsonObject> RunOperationAsync(string action, object request, CancellationToken token, string passcode = "")
     {
         ActivityBox.Text = $"Starting {action}...";
-        if (action is "Connect" or "Inventory" or "Preflight" or "Import")
+        if (action is "Connect" or "Inventory" or "EditInventory" or "EditContent" or "Preflight" or "Import")
         {
             ConnectionDot.Fill = new SolidColorBrush(Colors.Goldenrod);
             ConnectionText.Text = $"Checking server access: {settings.Server}";
@@ -298,7 +429,7 @@ public sealed partial class MainWindow : Window
         var outcome = await worker.RunAsync(action, request, passcode, resetConnection,
             new Progress<string>(text => ActivityBox.Text = text), token);
         resetConnection = false;
-        if (action is "Connect" or "Inventory" or "Preflight" or "Import")
+        if (action is "Connect" or "Inventory" or "EditInventory" or "EditContent" or "Preflight" or "Import")
         {
             SetConnection(outcome.Completion.Connection);
             if (!outcome.Completion.Success && connected)
@@ -319,6 +450,11 @@ public sealed partial class MainWindow : Window
         ServerList.IsEnabled = !value;
         ServerSearchBox.IsEnabled = !value;
         ServerRefreshButton.IsEnabled = !value;
+        ContentVersions.IsEnabled = !value;
+        ServerReferences.IsEnabled = !value;
+        foreach (var control in new Control[] { ContentEditList, ContentEditSearch, ContentEditRefresh, ContentEditStatus, ContentEditTagMode, ContentEditTags })
+            control.IsEnabled = !value;
+        UpdateContentEditSelection();
         ConnectButton.IsEnabled = !value;
         DisconnectButton.IsEnabled = !value && connected;
         DisconnectButton.Visibility = !value && connected ? Visibility.Visible : Visibility.Collapsed;
@@ -342,7 +478,7 @@ public sealed partial class MainWindow : Window
         catch (OperationCanceledException)
         {
             SetConnection(null, "Not connected - operation cancelled");
-            ActivityBox.Text += "\nOperation cancelled. Already imported server items are not rolled back.";
+            ActivityBox.Text += "\nOperation cancelled. Already imported items and applied metadata changes are not rolled back.";
             Notify("Operation cancelled", "Select Connect to sign in again.", InfoBarSeverity.Warning);
         }
         catch (Exception exception)
@@ -381,7 +517,11 @@ public sealed partial class MainWindow : Window
                 XamlRoot = Root.XamlRoot,
                 RequestedTheme = Root.RequestedTheme,
                 Title = title,
-                Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, MaxWidth = 540 },
+                Content = new ScrollViewer
+                {
+                    MaxHeight = 420,
+                    Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, MaxWidth = 540 }
+                },
                 PrimaryButtonText = primary,
                 SecondaryButtonText = secondary,
                 CloseButtonText = close,
@@ -497,7 +637,7 @@ public sealed partial class MainWindow : Window
         if (!busy || dialogOpen) return;
         try
         {
-            if (await AskAsync("Cancel this operation?", "Already imported items will remain on the server. The authenticated worker session will be discarded.", "Cancel operation", "Keep working") != ContentDialogResult.Primary) return;
+            if (await AskAsync("Cancel this operation?", "Already imported items and applied metadata changes will remain on the server. The authenticated worker session will be discarded.", "Cancel operation", "Keep working") != ContentDialogResult.Primary) return;
             operationCancellation?.Cancel();
             worker.Stop();
             resetConnection = true;
@@ -514,7 +654,7 @@ public sealed partial class MainWindow : Window
         closing = true;
         try
         {
-            if (busy && await AskAsync("Close DeployR Market?", "Cancel the running operation and close? Already imported server items will remain.", "Cancel operation & close", "Keep open") != ContentDialogResult.Primary) return;
+            if (busy && await AskAsync("Close DeployR Market?", "Cancel the running operation and close? Already imported items and applied metadata changes will remain.", "Cancel operation & close", "Keep open") != ContentDialogResult.Primary) return;
             try { SaveSettings(); }
             catch (Exception exception)
             {

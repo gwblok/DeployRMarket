@@ -61,6 +61,41 @@ public sealed class ServerInventoryItem
     public string Summary { get; set; } = "";
     public string Details { get; set; } = "";
     public List<BootContentReference> References { get; set; } = [];
+    public List<ContentEditTarget> Versions { get; set; } = [];
+}
+
+public sealed class ContentEditTarget
+{
+    public string ContentId { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int? VersionNo { get; set; }
+    public string Status { get; set; } = "";
+    public List<string> Tags { get; set; } = [];
+    public string Key => $"{ContentId}/{VersionNo?.ToString() ?? "item"}";
+    public string Title => VersionNo is null ? $"{Name} - item tags" : $"{Name} - v{VersionNo}";
+    public string Summary => $"{(VersionNo is null ? "Content item" : Status)} | Tags: {(Tags.Count == 0 ? "None" : string.Join(", ", Tags))}";
+    public bool CanActivate => VersionNo is not null && Status != "Active";
+    public string AutomationId => $"ContentVersion_{VersionNo}";
+}
+
+public sealed class ContentEditInventory
+{
+    public List<ContentEditTarget> Targets { get; set; } = [];
+}
+
+public sealed class ContentEditResult
+{
+    public int Updated { get; set; }
+    public int Failed { get; set; }
+    public int Unchanged { get; set; }
+    public List<ContentEditOutcome> Results { get; set; } = [];
+}
+
+public sealed class ContentEditOutcome
+{
+    public string Key { get; set; } = "";
+    public string Outcome { get; set; } = "";
+    public string Error { get; set; } = "";
 }
 
 public sealed class BootContentReference
@@ -70,6 +105,7 @@ public sealed class BootContentReference
     public string Name { get; set; } = "";
     public string Version { get; set; } = "";
     public string DisplayText => string.IsNullOrEmpty(Version) ? Name : $"{Name}  |  v{Version}";
+    public bool IsAssigned => !string.IsNullOrEmpty(Id);
 }
 
 public sealed class ImportPlan

@@ -2,13 +2,15 @@
 
 <#
 .SYNOPSIS
-    Performs catalog, client setup, and import operations for DeployR Market.
+    Performs catalog, client setup, imports, and content metadata edits for DeployR Market.
 .DESCRIPTION
     This helper is launched by MarketApp.ps1. Client setup downloads and extracts
     the server's x64 client WIM and requires administrator rights. Imports connect
     to the configured server and can replace existing items after confirmation in
     the app. Session mode retains authentication in a background process. Passcodes
-    are received through standard input and are not saved.
+    are received through standard input and are not saved. Confirmed metadata edits
+    change tags/status on explicitly selected items/versions without uploading
+    content or regenerating boot images; partial updates are reported per target.
 .PARAMETER Action
     Operation to perform.
 .PARAMETER WorkDirectory
@@ -32,12 +34,14 @@
     2026-12-11 - Scan import conflicts and require approvals before explicit create/update operations.
     2026-12-11 - Expose read-only local client information to the WinUI front end.
     2026-12-11 - Browse custom server steps, content items, and Windows x64 boot-image references.
+    2026-12-11 - Show item and version tags when browsing full content-item metadata.
+    2026-12-11 - Activate selected versions and bulk-edit content tags/status with stale checks and per-target results.
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [ValidateSet('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Inventory', 'Preflight', 'Import', 'Session')]
+    [ValidateSet('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Inventory', 'EditInventory', 'EditContent', 'Preflight', 'Import', 'Session')]
     [string]$Action,
 
     [Parameter(Mandatory)]
@@ -254,7 +258,10 @@ function New-ImportPlanItem {
 }
 
 function Get-MarketInventory {
-    param([ValidateSet('steps', 'content', 'boot')][string]$Section)
+    param(
+        [ValidateSet('steps', 'content', 'boot')][string]$Section,
+        [string]$ContentId
+    )
 
     $items = switch ($Section) {
         'steps' {
@@ -268,17 +275,28 @@ function Get-MarketInventory {
             }
         }
         'content' {
-            foreach ($content in @(Get-DeployRMetadata -Type ContentItem -ErrorAction Stop | Where-Object { $_ } | Sort-Object name)) {
-                $versions = @($content.versions | Where-Object { $_ } | Sort-Object versionNo -Descending |
-                    ForEach-Object { "v$($_.versionNo) - $($_.status)" })
+            $contentItems = if ($ContentId) {
+                Get-DeployRMetadata -Type ContentItem -Id $ContentId -ErrorAction Stop
+            }
+            else {
+                Get-DeployRMetadata -Type ContentItem -ErrorAction Stop
+            }
+            foreach ($content in @($contentItems | Where-Object { $_ } | Sort-Object name)) {
+                $tags = @($content.tags | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
                 @{
                     id = [string]$content.id; name = [string]$content.name
                     summary = "$($content.contentItemType) | $($content.contentItemPurpose)"
                     details = @(
                         [string]$content.description
-                        "Versions: $(if ($versions.Count) { $versions -join ', ' } else { 'Not included in server metadata' })"
+                        "Content item tags: $(if ($tags.Count) { $tags -join ', ' } else { 'None' })"
                     ) -join "`n`n"
                     references = @()
+                    versions = @($content.versions | Where-Object { $_ } | Sort-Object versionNo -Descending | ForEach-Object {
+                        @{
+                            contentId = [string]$content.id; name = [string]$content.name
+                            versionNo = [int]$_.versionNo; status = [string]$_.status; tags = @($_.tags | Where-Object { $_ })
+                        }
+                    })
                 }
             }
         }
@@ -329,6 +347,114 @@ function Get-MarketInventory {
     return @{ section = $Section; items = @($items | Where-Object { $_ }) }
 }
 
+function Get-ContentEditTargets {
+    foreach ($content in @(Get-DeployRMetadata -Type ContentItem -ErrorAction Stop | Where-Object { $_ } | Sort-Object name)) {
+        Write-Activity "Loading editable metadata for $($content.name)."
+        $detail = Get-DeployRMetadata -Type ContentItem -Id $content.id -ErrorAction Stop
+        if ([string]$detail.id -ne [string]$content.id) { throw 'The server returned a different content item.' }
+        @{ contentId = [string]$detail.id; name = [string]$detail.name; versionNo = $null; status = ''; tags = @($detail.tags | Where-Object { $_ }) }
+        foreach ($version in @($detail.versions | Where-Object { $_ } | Sort-Object versionNo -Descending)) {
+            @{
+                contentId = [string]$detail.id; name = [string]$detail.name; versionNo = [int]$version.versionNo
+                status = [string]$version.status; tags = @($version.tags | Where-Object { $_ })
+            }
+        }
+    }
+}
+
+function Get-ComparableTags {
+    param([object[]]$Tags)
+    return (ConvertTo-Json -InputObject @($Tags | Where-Object { $_ } | Sort-Object -CaseSensitive -Unique) -Compress)
+}
+
+function Invoke-ContentMetadataEdit {
+    param([object]$Request)
+
+    if ($Request.confirmed -isnot [bool] -or -not $Request.confirmed) { throw 'Confirm the metadata changes before applying them.' }
+    $status = [string]$Request.status
+    $tagMode = [string]$Request.tagMode
+    if ($status -notin @('', 'Active', 'In_Development', 'Deprecated')) { throw 'Invalid version status.' }
+    if ($tagMode -notin @('None', 'Add', 'Remove', 'Replace', 'Clear')) { throw 'Invalid tag operation.' }
+    $tags = @($Request.tags | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ } | Select-Object -Unique)
+    if ($tagMode -in @('Add', 'Remove', 'Replace') -and $tags.Count -eq 0) { throw 'Specify at least one tag, or choose Clear to remove all tags.' }
+    if (-not $status -and $tagMode -eq 'None') { throw 'Choose a status or tag change.' }
+    $targets = @($Request.targets | Where-Object { $_ })
+    if ($targets.Count -eq 0) { throw 'Select content items or versions to edit.' }
+    $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+    $changes = @(
+        foreach ($target in $targets) {
+            $id = [guid]::Empty
+            if (-not [guid]::TryParse([string]$target.contentId, [ref]$id)) { throw 'Invalid content-item ID.' }
+            $isVersion = $null -ne $target.versionNo
+            $version = 0
+            if ($isVersion -and (-not [int]::TryParse([string]$target.versionNo, [ref]$version) -or $version -lt 1)) { throw 'Invalid content version number.' }
+            if (-not $isVersion -and $tagMode -eq 'None') { throw 'Status changes apply to explicitly selected versions, not content-item rows.' }
+            $key = "$id/$(if ($isVersion) { $version } else { 'item' })"
+            if (-not $seen.Add($key)) { throw "Duplicate metadata target: $key." }
+            $type = if ($isVersion) { 'ContentItemVersion' } else { 'ContentItem' }
+            $lookup = @{ Type = $type; Id = $id.ToString(); ErrorAction = 'Stop' }
+            if ($isVersion) { $lookup.Version = $version }
+            $current = Get-DeployRMetadata @lookup
+            if ($null -eq $current -or
+                ($isVersion -and ([string]$current.contentItemId -ne $id.ToString() -or [int]$current.versionNo -ne $version)) -or
+                (-not $isVersion -and [string]$current.id -ne $id.ToString())) { throw "The server did not return the selected target $key." }
+            if (($tagMode -ne 'None' -and (Get-ComparableTags $current.tags) -cne (Get-ComparableTags $target.tags)) -or
+                ($isVersion -and $status -and [string]$current.status -cne [string]$target.status)) {
+                throw "Metadata for $key changed since it was loaded. Refresh and review the selection again. No changes were made."
+            }
+            $updatedTags = @($current.tags | Where-Object { $_ })
+            switch ($tagMode) {
+                'Add' { $updatedTags = @(@($updatedTags) + @($tags) | Select-Object -Unique) }
+                'Remove' { $updatedTags = @($updatedTags | Where-Object { $_ -notin $tags }) }
+                'Replace' { $updatedTags = @($tags) }
+                'Clear' { $updatedTags = @() }
+            }
+            $changed = ($tagMode -ne 'None' -and (Get-ComparableTags $current.tags) -cne (Get-ComparableTags $updatedTags)) -or
+                ($isVersion -and $status -and [string]$current.status -cne $status)
+            if ($tagMode -ne 'None') { $current | Add-Member -NotePropertyName tags -NotePropertyValue $updatedTags -Force }
+            if ($isVersion -and $status) { $current.status = $status }
+            # Version metadata belongs to its own endpoint, never an item-tag PUT with stale nested versions.
+            if (-not $isVersion) { $current.PSObject.Properties.Remove('versions') }
+            @{
+                key = $key; type = $type; lookup = $lookup; object = $current; changed = $changed
+                tags = $updatedTags; checkStatus = ($isVersion -and $status)
+            }
+        }
+    )
+    # Validate every selected target before the first write. Each PUT preserves unrelated metadata.
+    $results = @(
+        foreach ($change in $changes) {
+            $outcome = 'Unchanged'
+            $errorMessage = ''
+            if ($change.changed) {
+                try {
+                    Set-DeployRMetadata -Type $change.type -Object $change.object -ErrorAction Stop | Out-Null
+                    $lookup = $change.lookup
+                    $saved = Get-DeployRMetadata @lookup
+                    if ($null -eq $saved -or
+                        ($tagMode -ne 'None' -and (Get-ComparableTags $saved.tags) -cne (Get-ComparableTags $change.tags)) -or
+                        ($change.checkStatus -and [string]$saved.status -cne $status)) { throw 'The server did not retain the requested metadata changes.' }
+                    $outcome = 'Updated'
+                    Write-Activity "Updated metadata: $($change.key)."
+                }
+                catch {
+                    $outcome = 'Failed'
+                    $errorMessage = $_.Exception.Message
+                    if ((Get-HttpStatusCode $_.Exception) -eq 403) { $errorMessage = "Permission denied (403). Check content metadata edit permissions. $errorMessage" }
+                    Write-Activity "ERROR updating $($change.key): $errorMessage"
+                }
+            }
+            @{ key = $change.key; outcome = $outcome; error = $errorMessage }
+        }
+    )
+    return @{
+        results = $results
+        updated = @($results | Where-Object outcome -eq 'Updated').Count
+        failed = @($results | Where-Object outcome -eq 'Failed').Count
+        unchanged = @($results | Where-Object outcome -eq 'Unchanged').Count
+    }
+}
+
 function Update-MarketContent {
     param([object]$Item)
     Set-DeployRMetadata -Type ContentItem -Object $Item.expected -ErrorAction Stop | Out-Null
@@ -357,7 +483,7 @@ if ($Action -eq 'Session') {
         $errorMessage = $null
         $errorKind = $null
         try {
-            if ($command.action -notin @('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Inventory', 'Preflight', 'Import')) { throw 'Invalid session operation.' }
+            if ($command.action -notin @('Refresh', 'SetupClient', 'ClientInfo', 'Connect', 'Inventory', 'EditInventory', 'EditContent', 'Preflight', 'Import')) { throw 'Invalid session operation.' }
             if ($command.resetConnection) { $connection.Clear() }
             & $PSCommandPath -Action $command.action -WorkDirectory $operationDirectory -Session $connection -ConnectionPasscode ([string]$command.passcode)
             $success = $true
@@ -472,9 +598,23 @@ try {
             Connect-MarketServer -Server $server -ModulePath $clientInfo.modulePath -Passcode $passcode
             $passcode = $null
             Write-Activity "Reading server inventory: $($request.section). No server changes will be made."
-            Get-MarketInventory -Section ([string]$request.section) |
+            Get-MarketInventory -Section ([string]$request.section) -ContentId ([string]$request.contentId) |
                 ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $resultPath -Encoding utf8
             Write-Activity 'Server inventory refreshed.'
+        }
+        { $_ -in @('EditInventory', 'EditContent') } {
+            $server = Get-ServerUrl ([string]$request.server)
+            if (-not $PSBoundParameters.ContainsKey('ConnectionPasscode')) { $passcode = [Console]::In.ReadLine() }
+            $clientInfo = Get-MarketClientInfo -ModulePath ([string]$request.modulePath)
+            Connect-MarketServer -Server $server -ModulePath $clientInfo.modulePath -Passcode $passcode
+            $passcode = $null
+            $result = if ($Action -eq 'EditInventory') {
+                @{ targets = @(Get-ContentEditTargets) }
+            }
+            else {
+                Invoke-ContentMetadataEdit -Request $request
+            }
+            $result | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $resultPath -Encoding utf8
         }
         { $_ -in @('Preflight', 'Import') } {
             $server = Get-ServerUrl ([string]$request.server)
